@@ -196,6 +196,11 @@ jobs:
             test -s "$page"
             grep -Fq 'id="leistungen"' "$page"
             grep -Fq 'id="referenzen"' "$page"
+            grep -Fq 'id="zielgruppen"' "$page"
+            grep -Fq 'id="anfrage"' "$page"
+            test "$(grep -o 'class="ws-target"' "$page" | wc -l)" -eq 3
+            test "$(grep -o 'class="ws-benefit"' "$page" | wc -l)" -eq 5
+            grep -Fq 'assets/websites.css?v=20261202-webdesign02' "$page"
             grep -Fq 'class="ws-references"' "$page"
             grep -Fq 'class="ws-details"' "$page"
             grep -Fq 'id="wiedeck"' "$page"
