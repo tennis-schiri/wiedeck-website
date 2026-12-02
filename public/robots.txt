@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /redaktion/private/
+Sitemap: https://www.wiedeck.de/sitemap.xml
