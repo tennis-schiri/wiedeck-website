@@ -300,14 +300,14 @@ jobs:
             test "$(grep -o 'class="travel-group-head"' "$page" | wc -l)" -eq 5
             test "$(grep -o '<article class="travel-card' "$page" | wc -l)" -eq 29
           done
-          grep -Fq '<h5>NORDEN & NORDOSTEN</h5><span>06</span>' public/index.html
-          grep -Fq '<h5>WESTEN & ATLANTIK</h5><span>05</span>' public/index.html
-          grep -Fq '<h5>MITTELEUROPA & ALPEN</h5><span>05</span>' public/index.html
-          grep -Fq '<h5>SÜDEN & MITTELMEER</h5><span>06</span>' public/index.html
-          grep -Fq '<h5>NORTH & NORTHEAST</h5><span>06</span>' public/en/index.html
-          grep -Fq '<h5>WEST & ATLANTIC</h5><span>05</span>' public/en/index.html
-          grep -Fq '<h5>CENTRAL EUROPE & ALPS</h5><span>05</span>' public/en/index.html
-          grep -Fq '<h5>SOUTH & MEDITERRANEAN</h5><span>06</span>' public/en/index.html
+          grep -Fq '<h4>NORDEN & NORDOSTEN</h4><span>06</span>' public/index.html
+          grep -Fq '<h4>WESTEN & ATLANTIK</h4><span>05</span>' public/index.html
+          grep -Fq '<h4>MITTELEUROPA & ALPEN</h4><span>05</span>' public/index.html
+          grep -Fq '<h4>SÜDEN & MITTELMEER</h4><span>06</span>' public/index.html
+          grep -Fq '<h4>NORTH & NORTHEAST</h4><span>06</span>' public/en/index.html
+          grep -Fq '<h4>WEST & ATLANTIC</h4><span>05</span>' public/en/index.html
+          grep -Fq '<h4>CENTRAL EUROPE & ALPS</h4><span>05</span>' public/en/index.html
+          grep -Fq '<h4>SOUTH & MEDITERRANEAN</h4><span>06</span>' public/en/index.html
           test "$(grep -o 'travel-card--repeat' public/index.html | wc -l)" -eq 7
           test "$(grep -o 'travel-card--repeat' public/en/index.html | wc -l)" -eq 7
           grep -q 'Schottland' public/index.html
