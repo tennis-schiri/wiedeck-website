@@ -497,7 +497,7 @@ html[data-theme="dark"]{
 .travel-heading p{font-size:14px;line-height:1.7;color:var(--travel-muted);max-width:370px;margin:0 0 4px}
 .travel-groups{display:flex;flex-direction:column;gap:32px}
 .travel-group-head{display:flex;align-items:center;gap:14px;margin:0 0 12px}
-.travel-group-head h5{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--travel-muted);margin:0;text-transform:uppercase}
+.travel-group-head h4{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--travel-muted);margin:0;text-transform:uppercase}
 .travel-group-head::after{content:"";height:1px;background:var(--travel-edge);flex:1;min-width:15px}
 .travel-group-head>span{font:italic 15px Georgia,serif;color:var(--travel-muted);order:2}
 .travel-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
