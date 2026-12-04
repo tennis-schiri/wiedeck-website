@@ -1,0 +1,2 @@
+# wiedeck.de – Editorial typography 1.0
+04.12.2026: Existing Arial/Georgia pairing, original logos, light/dark palettes and image performance optimizations preserved. Primary headlines retain their strong weight but use more open tracking and line spacing. Section headlines retain expressive serif emphasis; functional text remains sans-serif. Check mobile, desktop and dark/light before final visual approval.

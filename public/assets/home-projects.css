@@ -1058,3 +1058,9 @@ a.websites-reference:hover{transform:translateY(-3px);border-color:var(--persona
 .restaurant-journal-teaser-link{flex:none;display:inline-flex;align-items:center;gap:10px;border-radius:100px;background:var(--personal-text);color:var(--personal-surface);text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.07em;padding:13px 16px}
 .restaurant-journal-teaser-link:hover{opacity:.85}
 @media(max-width:720px){.restaurant-journal-teaser{align-items:flex-start;flex-direction:column;gap:15px;padding:18px}.restaurant-journal-teaser-link{align-self:flex-start}}
+
+/* MW typography 1.0: retain the editorial Arial/Georgia contrast. */
+.hero-copy h1{letter-spacing:-.045em;line-height:1.1}
+.pulse-heading h2,.showcase-heading h2,.manifesto h2{letter-spacing:-.042em;line-height:1.1}
+.travel-heading h3,.interest-heading h3,.food-heading h3,.websites-heading h3{letter-spacing:-.04em;line-height:1.12}
+.pulse-eyebrow{font-weight:700;letter-spacing:.11em}
