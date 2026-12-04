@@ -1,0 +1,51 @@
+name: wiedeck.de – Typografie gezielt veröffentlichen und prüfen
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-typography.yml'
+permissions:
+  contents: read
+concurrency:
+  group: wiedeck-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Geänderte Dateien gezielt hochladen und über HTTPS prüfen
+        shell: bash
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${FTP_HOST:?}" "${FTP_USER:?}" "${FTP_PASSWORD:?}"
+          grep -Fq 'MW typography 1.0' public/assets/home-projects.css
+          for file in public/index.html public/en/index.html; do
+            grep -Fq 'home-projects.css?v=20261204-type01' "$file"
+          done
+          # CSS first, then HTML. Leave all other files and private data unchanged.
+          for file in public/assets/home-projects.css public/en/index.html public/index.html; do
+            remote="${file#public/}"
+            curl --fail --silent --show-error --ssl-reqd --ftp-pasv --ftp-create-dirs \
+              --connect-timeout 20 --max-time 60 --retry 2 --retry-delay 4 --retry-all-errors \
+              --user "${FTP_USER}:${FTP_PASSWORD}" --upload-file "$file" "ftp://${FTP_HOST}:21/$remote"
+            printf 'FTPS erfolgreich: %s\n' "$remote"
+          done
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          for file in public/assets/home-projects.css public/en/index.html public/index.html; do
+            remote="${file#public/}"
+            url="https://www.wiedeck.de/$remote?verify=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            curl --fail --silent --show-error --location --connect-timeout 15 --max-time 35 --retry 2 --retry-delay 3 --header 'Cache-Control: no-cache' "$url" -o "$tmp/remote"
+            cmp "$file" "$tmp/remote"
+            printf 'HTTPS identisch mit GitHub: %s\n' "$remote"
+          done
