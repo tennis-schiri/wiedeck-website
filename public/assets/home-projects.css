@@ -1064,3 +1064,21 @@ a.websites-reference:hover{transform:translateY(-3px);border-color:var(--persona
 .pulse-heading h2,.showcase-heading h2,.manifesto h2{letter-spacing:-.042em;line-height:1.1}
 .travel-heading h3,.interest-heading h3,.food-heading h3,.websites-heading h3{letter-spacing:-.04em;line-height:1.12}
 .pulse-eyebrow{font-weight:700;letter-spacing:.11em}
+
+/* News – a compact, bilingual editorial strip for personal updates. */
+.mw-news-section{padding:40px 0 48px;background:var(--paper);color:var(--ink);border-block:1px solid var(--line);scroll-margin-top:120px}
+.mw-news-heading{display:flex;align-items:baseline;gap:14px 28px;flex-wrap:wrap;margin-bottom:20px}
+.mw-news-heading h2{margin:0;font-size:clamp(25px,3vw,34px);line-height:1.15;letter-spacing:-.04em}
+.mw-news-heading p{margin:0;color:var(--muted);font-size:13px}
+.mw-news-list{display:grid;gap:14px}
+.mw-news-card{display:grid;grid-template-columns:144px minmax(0,1fr);gap:24px;padding:18px;border:1px solid var(--mw-keyline,var(--line));border-radius:18px;background:var(--mw-card,var(--hero-card));align-items:center;scroll-margin-top:120px}
+.mw-news-photo{display:block;width:144px;border-radius:12px;overflow:hidden}
+.mw-news-photo img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.mw-news-copy{min-width:0}
+.mw-news-meta{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.07em}
+.mw-news-copy h3{margin:9px 0;font-size:clamp(21px,2.4vw,30px);letter-spacing:-.04em;line-height:1.2}
+.mw-news-copy p{margin:0 0 14px;max-width:760px;color:var(--muted);font-size:14px;line-height:1.65}
+.mw-news-link{color:var(--ink);font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.header .nav{gap:clamp(10px,2vw,24px)}
+@media(max-width:760px){.header .nav{flex-wrap:wrap;gap:4px 10px}.mw-news-section{padding:28px 0 34px}.mw-news-card{grid-template-columns:100px minmax(0,1fr);gap:14px;padding:13px;align-items:start}.mw-news-photo{width:100px}.mw-news-copy p{font-size:13px}.mw-news-heading{gap:8px}}
+@media(max-width:380px){.mw-news-card{grid-template-columns:1fr}.mw-news-photo{width:108px}}
