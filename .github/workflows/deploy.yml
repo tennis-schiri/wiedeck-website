@@ -336,8 +336,8 @@ jobs:
           test "$(grep -o 'class="travel-flag-slot"' public/en/index.html | wc -l)" -eq 29
           ! grep -Fq 'class="travel-number"' public/index.html
           ! grep -Fq 'class="travel-number"' public/en/index.html
-          test "$(grep -o 'class="travel-football-icon"' public/index.html | wc -l)" -eq 4
-          test "$(grep -o 'class="travel-football-icon"' public/en/index.html | wc -l)" -eq 4
+          test "$(grep -o 'class="travel-football-icon"' public/index.html | wc -l)" -eq 5
+          test "$(grep -o 'class="travel-football-icon"' public/en/index.html | wc -l)" -eq 5
           test "$(find public/media/landmarks -maxdepth 1 -name '*.svg' -type f | wc -l)" -eq 31
           test "$(grep -o 'class="travel-landmark-icon"' public/index.html | wc -l)" -eq 29
           test "$(grep -o 'class="travel-landmark-icon"' public/en/index.html | wc -l)" -eq 29
@@ -348,6 +348,10 @@ jobs:
           test -s public/media/tennis-ball.svg
           test -s public/media/ice-hockey.svg
           test -s public/media/football.svg
+          test -s public/media/next-gen-atp-finals-2019.webp
+          for page in public/index.html public/en/index.html; do
+            grep -Fq 'media/next-gen-atp-finals-2019.webp' "$page"
+          done
           test -s public/media/rugby.svg
           test -s public/media/olympic-rings.svg
           test -s public/media/landmarks/cologne.svg
