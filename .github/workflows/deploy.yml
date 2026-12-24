@@ -572,9 +572,9 @@ jobs:
             test "$(grep -o 'logos/juxilo-jx04-horizontal-dark.svg' "$page" | wc -l)" -eq 1
             grep -Fq 'class="project-logo project-logo--juxilo juxilo-logo-horizontal juxilo-horizontal--light"' "$page"
             grep -Fq 'class="project-logo project-logo--juxilo juxilo-logo-horizontal juxilo-horizontal--dark"' "$page"
-            # Each JUXILO entry links to the independent site.
-            # The third old reference link moved to /websites.html.
-            test "$(grep -o 'href="https://juxilo.de/"' "$page" | wc -l)" -eq 2
+            # Keep the JUXILO project site and first iOS release as separate links.
+            test "$(grep -Fo 'href="https://juxilo.de/"' "$page" | wc -l)" -eq 1
+            test "$(grep -Fo 'href="https://apps.apple.com/app/id6849894337"' "$page" | wc -l)" -eq 1
             ! grep -Fq 'id="mini-apps"' "$page"
             ! grep -Fq 'href="#mini-apps"' "$page"
             ! grep -Fq 'class="minis-section"' "$page"
