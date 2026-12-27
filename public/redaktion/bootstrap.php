@@ -164,6 +164,27 @@ function db(): PDO {
             }catch(Throwable $e){$db->rollBack();throw $e;}
         }
     }
+    // One-time addition to existing databases, without overwriting manually edited clubs.
+    $clubImportKey='club-suess-war-gestern-2026-12';
+    $checkClubImport=$db->prepare('SELECT 1 FROM comedy_meta WHERE key=?');
+    $checkClubImport->execute([$clubImportKey]);
+    if(!$checkClubImport->fetchColumn()){
+        $checkClubImport->closeCursor();
+        $db->beginTransaction();
+        try{
+            $addNewClub=$db->prepare("INSERT OR IGNORE INTO comedy_clubs(id,name,city,category)
+                SELECT ?,?,?,?
+                WHERE NOT EXISTS (SELECT 1 FROM comedy_meta WHERE key=?)
+                  AND NOT EXISTS (
+                    SELECT 1 FROM comedy_clubs
+                    WHERE city=? COLLATE NOCASE
+                      AND replace(replace(replace(replace(lower(replace(name,'Ü','ü')),'ß','ss'),'.',''),' ',''),'ü','ue')=?
+                  )");
+            $addNewClub->execute(['comedy-suess-war-gestern','Süss. War gestern.','Berlin','Clubs & kleine Bühnen',$clubImportKey,'Berlin','suesswargestern']);
+            $db->prepare('INSERT OR IGNORE INTO comedy_meta(key,value) VALUES(?,?)')->execute([$clubImportKey,'2026-12-27']);
+            $db->commit();
+        }catch(Throwable $e){$db->rollBack();throw $e;}
+    }
     return $db;
 }
 function esc(?string $s): string { return htmlspecialchars($s ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }

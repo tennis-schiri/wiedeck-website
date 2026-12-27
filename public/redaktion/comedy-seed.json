@@ -72,6 +72,12 @@
     "category": "Clubs & kleine Bühnen"
   },
   {
+    "id": "comedy-suess-war-gestern",
+    "name": "Süss. War gestern.",
+    "city": "Berlin",
+    "category": "Clubs & kleine Bühnen"
+  },
+  {
     "id": "comedy-atelier-theater-koln",
     "name": "Atelier Theater Köln",
     "city": "Köln",

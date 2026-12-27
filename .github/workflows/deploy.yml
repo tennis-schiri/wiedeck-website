@@ -478,7 +478,8 @@ jobs:
           python3 - <<'PY'
           import json
           c=json.load(open('public/redaktion/comedy-seed.json',encoding='utf-8'))
-          assert len(c)==26 and len({item['id'] for item in c})==26
+          assert len(c)==27 and len({item['id'] for item in c})==27
+          assert any(item['id']=='comedy-suess-war-gestern' and item['name']=='Süss. War gestern.' and item['city']=='Berlin' for item in c)
           PY
           test -s public/redaktion/admin.css
           test -s public/redaktion/private/.htaccess
