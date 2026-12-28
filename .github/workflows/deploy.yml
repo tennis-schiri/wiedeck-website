@@ -573,9 +573,11 @@ jobs:
             test "$(grep -o 'logos/juxilo-jx04-horizontal-dark.svg' "$page" | wc -l)" -eq 1
             grep -Fq 'class="project-logo project-logo--juxilo juxilo-logo-horizontal juxilo-horizontal--light"' "$page"
             grep -Fq 'class="project-logo project-logo--juxilo juxilo-logo-horizontal juxilo-horizontal--dark"' "$page"
-            # Keep the JUXILO project site and first iOS release as separate links.
-            test "$(grep -Fo 'href="https://juxilo.de/"' "$page" | wc -l)" -eq 1
-            test "$(grep -Fo 'href="https://apps.apple.com/app/id6849894337"' "$page" | wc -l)" -eq 1
+            # Keep the JUXILO project and both iOS releases linked from the overview and launch news.
+            test "$(grep -Fo 'id="juxilo-app-store-launch"' "$page" | wc -l)" -eq 1
+            test "$(grep -Fo 'href="https://juxilo.de/"' "$page" | wc -l)" -ge 2
+            test "$(grep -Fo 'href="https://apps.apple.com/app/id6849894337"' "$page" | wc -l)" -ge 2
+            test "$(grep -Fo 'href="https://apps.apple.com/app/id6850179278"' "$page" | wc -l)" -ge 2
             ! grep -Fq 'id="mini-apps"' "$page"
             ! grep -Fq 'href="#mini-apps"' "$page"
             ! grep -Fq 'class="minis-section"' "$page"
