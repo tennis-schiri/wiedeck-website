@@ -32,6 +32,14 @@
     });
     if(items.childElementCount)block.append(items);
     else block.append(make('span','comedy-rating-unrated',english?'Not rated yet':'Noch nicht bewertet'));
+    if(club.rating_retrospective===true){
+      var retroLabel=english?'Retrospective rating (visit date unknown)':'Rückblickende Bewertung (Besuchsdatum unbekannt)';
+      if(typeof club.assessment_date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(club.assessment_date)){
+        var date=club.assessment_date;retroLabel+=' · '+(english?'Rated: '+date:'Bewertet: '+date.slice(8)+'.'+date.slice(5,7)+'.'+date.slice(0,4));
+      }
+      block.append(make('p','comedy-place-meta',retroLabel));
+      if(club.rating_verdict)block.append(make('p','comedy-place-meta',club.rating_verdict));
+    }
     var badges=make('div','comedy-rating-badges');
     if(club.repeat_visit===true)badges.append(make('span','',english?'Visited more than once':'Mehrfach besucht'));
     var answers={Ja:english?'Yes':'Ja',Vielleicht:english?'Maybe':'Vielleicht',Nein:english?'No':'Nein'};

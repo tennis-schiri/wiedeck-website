@@ -402,6 +402,59 @@ function db(): PDO {
             $db->exec('COMMIT');
         }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
     }
+    // Retrospective ratings are assessments of a venue, not invented dated visits.
+    $db->exec('CREATE TABLE IF NOT EXISTS restaurant_retrospective (
+        venue_id TEXT PRIMARY KEY REFERENCES restaurants(id) ON DELETE CASCADE,
+        assessed_at TEXT NOT NULL, score_meal INTEGER CHECK(score_meal IN (2,4,6,8,10)),
+        score_drinks INTEGER CHECK(score_drinks IN (2,4,6,8,10)),
+        score_service INTEGER CHECK(score_service IN (2,4,6,8,10)),
+        score_ambience INTEGER CHECK(score_ambience IN (2,4,6,8,10)),
+        score_value INTEGER CHECK(score_value IN (2,4,6,8,10)),
+        revisit TEXT NOT NULL DEFAULT "", verdict TEXT NOT NULL DEFAULT "",
+        status TEXT NOT NULL DEFAULT "draft" CHECK(status IN ("draft","published")))');
+    $db->exec('CREATE TABLE IF NOT EXISTS comedy_retrospective (
+        venue_id TEXT PRIMARY KEY REFERENCES comedy_clubs(id) ON DELETE CASCADE,
+        assessed_at TEXT NOT NULL, score_location INTEGER CHECK(score_location BETWEEN 1 AND 5),
+        score_ambience INTEGER CHECK(score_ambience BETWEEN 1 AND 5),
+        score_service INTEGER CHECK(score_service BETWEEN 1 AND 5),
+        score_value INTEGER CHECK(score_value BETWEEN 1 AND 5),
+        revisit TEXT NOT NULL DEFAULT "", verdict TEXT NOT NULL DEFAULT "",
+        status TEXT NOT NULL DEFAULT "draft" CHECK(status IN ("draft","published")))');
+    // Keep an explicit assessment time separate from later unrelated edits.
+    foreach(['visits','comedy_shows'] as $table){
+        if(!in_array('rating_assessed_at',array_column($db->query("PRAGMA table_info($table)")->fetchAll(),'name'),true)){
+            $db->exec('BEGIN IMMEDIATE');
+            try{
+                if(!in_array('rating_assessed_at',array_column($db->query("PRAGMA table_info($table)")->fetchAll(),'name'),true))
+                    $db->exec("ALTER TABLE $table ADD COLUMN rating_assessed_at TEXT");
+                $db->exec('COMMIT');
+            }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+        }
+    }
+    // Owner-approved retrospective review, assessed 2027-01-01. No date of visit was supplied.
+    $dueImport='due-fratelli-retrospective-2027-01-01-v1';
+    $checkDue=$db->prepare('SELECT 1 FROM restaurant_imports WHERE name=?');$checkDue->execute([$dueImport]);
+    if(!$checkDue->fetchColumn()){
+        $db->exec('BEGIN IMMEDIATE');
+        try{
+            $checkDue->execute([$dueImport]);
+            if(!$checkDue->fetchColumn()){
+                $preferred='own-due-fratelli-neuenhagen';$name='Due Fratelli';$city='Neuenhagen';
+                $findDue=$db->prepare('SELECT id FROM restaurants WHERE id=? OR (name=? COLLATE NOCASE AND city IN ("Neuenhagen","Neuenhagen bei Berlin") COLLATE NOCASE)');
+                $findDue->execute([$preferred,$name]);$matches=$findDue->fetchAll(PDO::FETCH_COLUMN);
+                if(count($matches)<=1){
+                    $id=$matches[0]??$preferred;
+                    if(!$matches)$db->prepare('INSERT INTO restaurants(id,name,city) VALUES(?,?,?)')->execute([$id,$name,$city]);
+                    $db->prepare('UPDATE restaurants SET repeat_confirmed=1 WHERE id=?')->execute([$id]);
+                    // This is a separate new public assessment; never publish an existing private row.
+                    $db->prepare('INSERT OR IGNORE INTO restaurant_retrospective(venue_id,assessed_at,score_meal,score_drinks,score_service,score_ambience,score_value,revisit,status)
+                        VALUES(?, ?, 8, 8, 8, 8, 10, "Ja", "published")')->execute([$id,'2027-01-01 18:51:59']);
+                }
+                $db->prepare('INSERT INTO restaurant_imports(name) VALUES(?)')->execute([$dueImport]);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
     return $db;
 }
 function esc(?string $s): string { return htmlspecialchars($s ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
@@ -457,6 +510,75 @@ function restaurant_ratings(array $visit): array {
         $result=['score_food'=>(int)$visit['score_food']/2]+$result;
     }
     return $result;
+}
+// For pre-existing assessments without a dedicated timestamp, the last saved record is the best available evidence.
+function assessment_time(array $row): string {
+    return (string)($row['rating_assessed_at']??$row['updated_at']??$row['published_at']??'');
+}
+function next_assessment_time(array $existing,array $submitted,array $keys): ?string {
+    foreach($keys as $key){
+        if((string)($existing[$key]??'')!==(string)($submitted[$key]??''))return gmdate('Y-m-d H:i:s');
+    }
+    return assessment_time($existing)?:null;
+}
+function retrospective_labels(bool $comedy): array {
+    return $comedy?['score_location'=>'Location','score_ambience'=>'Atmosphäre','score_service'=>'Service','score_value'=>'Preis-Leistung']:restaurant_rating_labels();
+}
+function retrospective_rating(bool $comedy,string $id): array {
+    $table=$comedy?'comedy_retrospective':'restaurant_retrospective';
+    $stmt=db()->prepare("SELECT * FROM $table WHERE venue_id=?");$stmt->execute([$id]);
+    return $stmt->fetch()?:[];
+}
+function retrospective_revision(array $row): string {
+    return hash('sha256',json_encode($row,JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR));
+}
+function save_retrospective_rating(bool $comedy,string $id,array $post): ?string {
+    $table=$comedy?'comedy_retrospective':'restaurant_retrospective';
+    $data=[];$allowed=$comedy?['1','2','3','4','5']:['2','4','6','8','10'];
+    foreach(retrospective_labels($comedy) as $key=>$label){
+        if(!array_key_exists($key,$post))return 'Das Formular ist unvollständig. Bitte neu laden.';
+        $value=$post[$key];
+        if($value!==''&&!in_array($value,$allowed,true))return 'Bitte eine Sternzahl von 1 bis 5 wählen.';
+        $data[$key]=$value===''?null:(int)$value;
+    }
+    if(!array_key_exists('revisit',$post)||!array_key_exists('verdict',$post)||!in_array($post['status']??null,['draft','published'],true))return 'Das Formular ist unvollständig. Bitte neu laden.';
+    $again=$post['revisit'];
+    if(!in_array($again,['','Ja','Vielleicht','Nein'],true))return 'Ungültige Angabe zum Wiederkommen.';
+    $data['revisit']=$again;
+    $data['verdict']=mb_substr(trim((string)($post['verdict']??'')),0,12000);
+    $status=($post['status']??'draft')==='published'?'published':'draft';
+    if($status==='published'&&!array_filter($data,fn($v)=>$v!==null&&$v!==''))return 'Bitte zuerst eine Bewertung eingeben.';
+    db()->exec('BEGIN IMMEDIATE');
+    try{
+        $previous=retrospective_rating($comedy,$id);
+        $revision=$post['expected_revision']??null;
+        if(!is_string($revision)||!hash_equals(retrospective_revision($previous),$revision)){
+            db()->exec('ROLLBACK');
+            return 'Diese Bewertung wurde inzwischen geändert. Bitte neu laden, bevor du sie speicherst.';
+        }
+        $changed=!$previous;
+        foreach($data as $key=>$value)if((string)($previous[$key]??'')!==(string)$value)$changed=true;
+        $data['assessed_at']=$changed?gmdate('Y-m-d H:i:s'):(string)$previous['assessed_at'];
+        $data['status']=$status;
+        $keys=array_keys($data);$columns=implode(',',$keys);$placeholders=implode(',',array_fill(0,count($keys)+1,'?'));
+        $updates=implode(',',array_map(fn($k)=>"$k=excluded.$k",$keys));
+        db()->prepare("INSERT INTO $table(venue_id,$columns) VALUES($placeholders) ON CONFLICT(venue_id) DO UPDATE SET $updates")
+            ->execute(array_merge([$id],array_values($data)));
+        db()->exec('COMMIT');
+    }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    return null;
+}
+function retrospective_form(bool $comedy,string $id): void {
+    $v=retrospective_rating($comedy,$id);$factor=$comedy?1:2;
+    echo '<form method="post" class="editor-form"><input type="hidden" name="csrf" value="'.esc(csrf()).'"><input type="hidden" name="action" value="save_retrospective"><input type="hidden" name="expected_revision" value="'.esc(retrospective_revision($v)).'"><input type="hidden" name="'.($comedy?'club_id':'id').'" value="'.esc($id).'"><fieldset><legend>Rückblickende Bewertung (Besuchsdatum unbekannt)</legend><p class="help">Bewertung älterer Besuche ohne genaues Datum. Nur der Bewertungszeitpunkt wird gespeichert; es wird kein Besuch gezählt oder angelegt.</p><div class="two">';
+    foreach(retrospective_labels($comedy) as $key=>$label){
+        echo '<label class="field"><span>'.esc($label).'</span><select name="'.esc($key).'"><option value="">Nicht bewertet</option>';
+        for($n=1;$n<=5;$n++)echo '<option value="'.($n*$factor).'"'.(isset($v[$key])&&(int)$v[$key]===$n*$factor?' selected':'').'>'.$n.' / 5 ★</option>';
+        echo '</select></label>';
+    }
+    echo '</div><label class="field"><span>Würde ich wiederkommen?</span><select name="revisit"><option value="">Noch offen</option>';
+    foreach(['Ja','Vielleicht','Nein'] as $answer)echo '<option'.(($v['revisit']??'')===$answer?' selected':'').'>'.$answer.'</option>';
+    echo '</select></label><label class="field"><span>Kurzes Fazit (optional)</span><textarea name="verdict" rows="3" maxlength="12000">'.esc($v['verdict']??'').'</textarea></label><label class="field"><span>Sichtbarkeit</span><select name="status"><option value="draft"'.(($v['status']??'draft')==='draft'?' selected':'').'>Privat</option><option value="published"'.(($v['status']??'draft')==='published'?' selected':'').'>Öffentlich (Bewertung ohne Besuchsdatum)</option></select></label><button class="primary">Rückblick speichern</button></fieldset></form>';
 }
 function json_output(array $data): never {
     header('Content-Type: application/json; charset=utf-8');

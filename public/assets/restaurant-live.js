@@ -8,7 +8,6 @@
     .then(function(data){
       if(!data||!Array.isArray(data.reports))return;
       var labels=english?{score_meal:'Food',score_drinks:'Drinks',score_service:'Service',score_ambience:'Atmosphere',score_value:'Value',score_food:'Food & drinks (earlier rating)'}:{score_meal:'Essen',score_drinks:'Getränke',score_service:'Service',score_ambience:'Ambiente',score_value:'Preis-Leistung',score_food:'Essen & Trinken (früher)'};
-      var publishedById=new Map((Array.isArray(data.published)?data.published:[]).map(function(v){return [v.id,v];}));
       var repeatedIds=new Set((Array.isArray(data.directory)?data.directory:[]).filter(function(v){return v&&v.repeat_visit===true;}).map(function(v){return v.id;}));
       function summary(id){
         var wrap=document.createElement('div');wrap.className='restaurant-rating-summary';
@@ -28,9 +27,17 @@
             var average=document.createElement('p');average.className='restaurant-rating-average';average.textContent=(scores.reduce(function(a,b){return a+b;},0)/scores.length).toLocaleString(english?'en':'de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' / 5 ★';wrap.append(average,list);
           }
         }
-        var visit=publishedById.get(id);var count=visit?Number(visit.visit_count):0;
+        if(rating&&rating.retrospective===true){
+          var retrospective=document.createElement('p');retrospective.className='restaurant-rating-meta';
+          retrospective.textContent=english?'Retrospective rating (visit date unknown)':'Rückblickende Bewertung (Besuchsdatum unbekannt)';
+          if(typeof rating.assessment_date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(rating.assessment_date)){
+            var date=rating.assessment_date;retrospective.textContent+=' · '+(english?'Rated: '+date:'Bewertet: '+date.slice(8)+'.'+date.slice(5,7)+'.'+date.slice(0,4));
+          }
+          wrap.append(retrospective);
+          if(rating.verdict){var verdict=document.createElement('p');verdict.className='restaurant-rating-meta';verdict.textContent=rating.verdict;wrap.append(verdict);}
+        }
         var again=data.returns&&data.returns[id];
-        var details=[];if(count>1||repeatedIds.has(id))details.push(english?'Visited more than once':'Mehrfach besucht');
+        var details=[];if(repeatedIds.has(id))details.push(english?'Visited more than once':'Mehrfach besucht');
         var returnLabels=english?{Ja:'Yes',Vielleicht:'Maybe',Nein:'No'}:{Ja:'Ja',Vielleicht:'Vielleicht',Nein:'Nein'};
         if(Object.prototype.hasOwnProperty.call(returnLabels,again))details.push((english?'Would return: ':'Wieder hingehen: ')+returnLabels[again]);
         if(details.length){var meta=document.createElement('p');meta.className='restaurant-rating-meta';meta.textContent=details.join(' · ');wrap.append(meta);}
@@ -157,6 +164,10 @@
       }
       document.querySelectorAll('li.restaurant-list-entry').forEach(function(entry){
         var details=summary(entry.id);if(details.children.length)entry.append(details);
+        if(data.ratings&&data.ratings[entry.id]){
+          var status=entry.querySelector('.restaurant-list-entry-status');
+          if(status){status.textContent=english?'Rated':'Bewertet';status.classList.add('is-published');}
+        }
       });
       // Featured restaurants are shown above; avoid repeating them in the lower list.
       if(featured && !featured.hidden){

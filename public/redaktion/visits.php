@@ -57,6 +57,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         if($data['visit_date']==='')$error='Bitte nur das Besuchsdatum eintragen. Alle übrigen Felder sind freiwillig; deine bisherigen Eingaben bleiben erhalten.';
         elseif(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$data['visit_date']) || !checkdate((int)substr($data['visit_date'],5,2),(int)substr($data['visit_date'],8,2),(int)substr($data['visit_date'],0,4)))$error='Besuchsdatum ungültig. Alle bisherigen Eingaben bleiben erhalten.';
         if($error===''){
+            $data['rating_assessed_at']=next_assessment_time($existing,$data,array_merge($ratingFields,['revisit']));
             $cols=array_keys($data);$assign=implode(',',array_map(fn($c)=>$c.'=?',$cols));
             $publishedAt=$status==='published'?($existing['published_at']?:gmdate('Y-m-d H:i:s')):null;
             $args=array_values($data);array_push($args,$status,$publishedAt,$visitId,$restaurantId);

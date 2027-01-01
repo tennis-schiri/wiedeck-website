@@ -56,6 +56,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                 }
             }
         }
+        if($action==='save_retrospective'){
+            $id=(string)($_POST['id']??'');
+            $exists=db()->prepare('SELECT 1 FROM restaurants WHERE id=?');$exists->execute([$id]);
+            if(!$exists->fetchColumn()){$error='Restaurant nicht gefunden.';http_response_code(404);}
+            else{
+                $error=save_retrospective_rating(false,$id,$_POST)??'';
+                if($error==='')redirect('index.php?id='.rawurlencode($id).'&saved=1');
+            }
+        }
         if($action==='delete'){
             $id=(string)($_POST['id']??'');
             $p=db()->prepare('SELECT filename FROM photos WHERE restaurant_id=?');$p->execute([$id]);
@@ -71,8 +80,10 @@ if($ready && ($_GET['action']??'')==='backup'){
     $photos=db()->query('SELECT restaurant_id,visit_id,filename,mime,caption FROM photos')->fetchAll();
     $comedyClubs=db()->query('SELECT * FROM comedy_clubs ORDER BY category,name')->fetchAll();
     $comedyShows=db()->query('SELECT * FROM comedy_shows ORDER BY club_id,show_date,id')->fetchAll();
+    $restaurantRetro=db()->query('SELECT * FROM restaurant_retrospective')->fetchAll();
+    $comedyRetro=db()->query('SELECT * FROM comedy_retrospective')->fetchAll();
     header('Content-Disposition: attachment; filename="restaurants-'.date('Y-m-d').'.json"');
-    json_output(['exported_at'=>gmdate(DATE_ATOM),'restaurants'=>$all,'visits'=>$visits,'photos_metadata'=>$photos,'comedy_clubs'=>$comedyClubs,'comedy_shows'=>$comedyShows,
+    json_output(['exported_at'=>gmdate(DATE_ATOM),'restaurants'=>$all,'visits'=>$visits,'photos_metadata'=>$photos,'comedy_clubs'=>$comedyClubs,'comedy_shows'=>$comedyShows,'restaurant_retrospective'=>$restaurantRetro,'comedy_retrospective'=>$comedyRetro,
         'note'=>'Die Bilddateien selbst sind nicht in diesem Export enthalten; Server-Backup erforderlich.']);
 }
 $items=[];$selected=null;$visitCounts=[];
@@ -109,6 +120,7 @@ if($ready){
 <label class="field"><span>Schon mehrfach besucht? (öffentlich)</span><select name="repeat_confirmed"><option value="">Unbekannt / automatisch</option><option value="1" <?=$selected['repeat_confirmed']!==null&&(int)$selected['repeat_confirmed']===1?'selected':''?>>Ja</option><option value="0" <?=$selected['repeat_confirmed']!==null&&(int)$selected['repeat_confirmed']===0?'selected':''?>>Nein</option></select></label>
 <p class="help">Frühere Besuche ohne Datum kannst du hier bestätigen. Ab zwei erfassten öffentlichen Besuchen wird „Mehrfach besucht“ automatisch angezeigt. Keine Besuchszahl wird ergänzt.</p>
 <button class="primary">Stammdaten speichern</button></fieldset></form>
+<?php retrospective_form(false,$selected['id']);?>
 <details class="danger-zone"><summary>Restaurant samt aller Besuche löschen</summary><p>Achtung: Das Restaurant, sämtliche Besuchsberichte und Fotos werden dauerhaft gelöscht.</p><form method="post"><input type="hidden" name="csrf" value="<?=esc(csrf())?>"><input type="hidden" name="id" value="<?=esc($selected['id'])?>"><button class="danger" name="action" value="delete">Endgültig löschen</button></form></details>
 <?php else:?><p>Bitte Restaurant auswählen oder neu anlegen.</p><?php endif;?></section></div>
 <?php endif;?></main></body></html>

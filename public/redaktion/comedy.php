@@ -37,6 +37,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             redirect('comedy.php?club='.rawurlencode($clubId).'&saved=1');
         }
     }
+    elseif($action==='save_retrospective'){
+        $exists=db()->prepare('SELECT 1 FROM comedy_clubs WHERE id=?');$exists->execute([$clubId]);
+        if(!$exists->fetchColumn())$error='Club nicht gefunden.';
+        else{
+            $error=save_retrospective_rating(true,$clubId,$_POST)??'';
+            if($error==='')redirect('comedy.php?club='.rawurlencode($clubId).'&saved=1');
+        }
+    }
     elseif($action==='new_show'){
         $exists=db()->prepare('SELECT 1 FROM comedy_clubs WHERE id=?');$exists->execute([$clubId]);
         if(!$exists->fetchColumn())$error='Club nicht gefunden.';
@@ -53,25 +61,27 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $notes=mb_substr(trim((string)($_POST['notes']??'')),0,12000);
         $report=mb_substr(trim((string)($_POST['report_text']??'')),0,12000);
         $status=($_POST['status']??'draft')==='published'?'published':'draft';
+        $find=db()->prepare('SELECT * FROM comedy_shows WHERE id=? AND club_id=?');
+        $find->execute([$showId,$clubId]);$found=$find->fetch();
         $ratings=[];$invalidRating=false;
         foreach($ratingLabels as $key=>$label){
+            if(!array_key_exists($key,$_POST)){$ratings[$key]=$found[$key]??null;continue;}
             $raw=$_POST[$key]??'';
             if(!is_string($raw)||($raw!==''&&!preg_match('/^[1-5]$/D',$raw)))$invalidRating=true;
             $ratings[$key]=is_string($raw)&&preg_match('/^[1-5]$/D',$raw)?(int)$raw:null;
         }
-        $revisit=in_array($_POST['revisit']??'', ['Ja','Vielleicht','Nein'],true)?$_POST['revisit']:'';
+        $revisit=!array_key_exists('revisit',$_POST)?($found['revisit']??''):(in_array($_POST['revisit'], ['Ja','Vielleicht','Nein'],true)?$_POST['revisit']:'');
         $submittedShow=['show_date'=>$date,'title'=>$title,'comedians'=>$comedians,'notes'=>$notes,
             'report_text'=>$report,'status'=>$status,'revisit'=>$revisit]+$ratings; // Keep POST data when validation fails.
-        $find=db()->prepare('SELECT published_at FROM comedy_shows WHERE id=? AND club_id=?');
-        $find->execute([$showId,$clubId]);$found=$find->fetch();
         if(!$found)$error='Auftritt nicht gefunden.';
         elseif($date==='')$error='Bitte nur das Besuchsdatum eintragen. Alle anderen Felder sind freiwillig; deine bisherigen Eingaben bleiben erhalten.';
         elseif(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$date) || !checkdate((int)substr($date,5,2),(int)substr($date,8,2),(int)substr($date,0,4)))$error='Datum ungültig. Deine bisherigen Eingaben bleiben erhalten.';
         elseif($invalidRating)$error='Bitte 1 bis 5 Sterne auswählen oder leer lassen.';
         else{
+            $assessedAt=next_assessment_time($found,$ratings+['revisit'=>$revisit],array_merge(array_keys($ratingLabels),['revisit']));
             $publishedAt=$status==='published'?($found['published_at']?:gmdate('Y-m-d H:i:s')):null;
-            db()->prepare('UPDATE comedy_shows SET show_date=?,title=?,comedians=?,notes=?,report_text=?,status=?,published_at=?,score_location=?,score_ambience=?,score_service=?,score_value=?,revisit=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND club_id=?')
-               ->execute([$date,$title,$comedians,$notes,$report,$status,$publishedAt,$ratings['score_location'],$ratings['score_ambience'],$ratings['score_service'],$ratings['score_value'],$revisit,$showId,$clubId]);
+            db()->prepare('UPDATE comedy_shows SET show_date=?,title=?,comedians=?,notes=?,report_text=?,status=?,published_at=?,score_location=?,score_ambience=?,score_service=?,score_value=?,revisit=?,rating_assessed_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND club_id=?')
+               ->execute([$date,$title,$comedians,$notes,$report,$status,$publishedAt,$ratings['score_location'],$ratings['score_ambience'],$ratings['score_service'],$ratings['score_value'],$revisit,$assessedAt,$showId,$clubId]);
             redirect('comedy.php?club='.rawurlencode($clubId).'&show='.$showId.'&saved=1');
         }
     }
@@ -132,6 +142,7 @@ if($club){
 <p class="help">Frühere Besuche ohne Datum kannst du hier bestätigen. Ab zwei erfassten öffentlichen Besuchen wird „Mehrfach besucht“ automatisch angezeigt. Keine Besuchszahl wird ergänzt.</p>
 <button class="primary" name="action" value="save_club">Club speichern</button></fieldset>
 </form>
+<?php retrospective_form(true,$clubId);?>
 <div class="comedy-show-head"><div><h3>Besuche &amp; Shows</h3><p>Jeder datierte, stattgefundene Besuch wird gezählt. Comedians bitte einzeln pro Zeile erfassen – auch wenn du keinen Bericht schreiben willst.</p></div>
 <form method="post"><input type="hidden" name="csrf" value="<?=esc(csrf())?>"><input type="hidden" name="club_id" value="<?=esc($clubId)?>">
 <button class="primary" name="action" value="new_show">+ Besuch zählen</button></form></div>
