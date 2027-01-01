@@ -87,7 +87,15 @@
         });
       }
       var count=document.querySelector('[data-published-count]');
-      if(count)count.textContent=String(data.reports.length);
+      if(count){
+        // Count distinct published locations, including retrospective ratings without visit records.
+        var publishedIds=new Set();
+        [data.reports,Array.isArray(data.published)?data.published:[]].forEach(function(entries){
+          entries.forEach(function(entry){if(entry&&typeof entry.id==='string'&&/^[a-z0-9-]+$/.test(entry.id))publishedIds.add(entry.id);});
+        });
+        Object.keys(data.ratings||{}).forEach(function(id){if(/^[a-z0-9-]+$/.test(id)&&data.ratings[id])publishedIds.add(id);});
+        count.textContent=String(publishedIds.size);
+      }
       var reports=data.reports.filter(function(r){return r&&typeof r.id==='string'&&/^[a-z0-9-]+$/.test(r.id);});
       // The feed contains published reports only; each restaurant appears at most once.
       var featured=document.getElementById('restaurant-journal');
