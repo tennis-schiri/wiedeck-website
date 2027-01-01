@@ -253,6 +253,34 @@ function db(): PDO {
             $db->commit();
         }catch(Throwable $e){$db->rollBack();throw $e;}
     }
+    // One-time publication of Micha's confirmed 30 December Pink Room venue rating.
+    $pinkImport='pink-room-rating-2026-12-30';
+    $checkPink=$db->prepare('SELECT 1 FROM comedy_meta WHERE key=?');
+    $checkPink->execute([$pinkImport]);
+    if(!$checkPink->fetchColumn()){
+        $db->exec('BEGIN IMMEDIATE');
+        try {
+            $checkPink->execute([$pinkImport]);
+            if(!$checkPink->fetchColumn()){
+                $club='comedy-kerb-foodhall-pink-room';
+                $clubExists=$db->prepare('SELECT 1 FROM comedy_clubs WHERE id=?');
+                $clubExists->execute([$club]);
+                if($clubExists->fetchColumn()){
+                    $find=$db->prepare('SELECT id FROM comedy_shows WHERE club_id=? AND show_date=? AND status="published"');
+                    $find->execute([$club,'2026-12-30']);
+                    $shows=$find->fetchAll(PDO::FETCH_COLUMN);
+                    if(count($shows)===1){
+                        $db->prepare('UPDATE comedy_shows SET score_location=3,score_ambience=3,score_service=3,score_value=4,revisit="Ja",updated_at=CURRENT_TIMESTAMP WHERE id=? AND status="published"')->execute([$shows[0]]);
+                    }elseif(!$shows){
+                        // This rating-only show never republishes any existing private draft.
+                        $db->prepare('INSERT INTO comedy_shows(club_id,show_date,title,score_location,score_ambience,score_service,score_value,revisit,status,published_at) VALUES(?,?,?,3,3,3,4,"Ja","published",CURRENT_TIMESTAMP)')->execute([$club,'2026-12-30','Laugh on Tap']);
+                    }
+                }
+                $db->prepare('INSERT INTO comedy_meta(key,value) VALUES(?,?)')->execute([$pinkImport,'2027-01-01']);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
     return $db;
 }
 function esc(?string $s): string { return htmlspecialchars($s ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
