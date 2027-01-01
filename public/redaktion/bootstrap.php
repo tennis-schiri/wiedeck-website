@@ -374,6 +374,34 @@ function db(): PDO {
             $db->exec('COMMIT');
         }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
     }
+    // Owner-approved Tati venue rating; dated attendance is confirmed in the 2026 diary.
+    $tatiImport='tati-rating-2026-12-26';
+    $checkTati=$db->prepare('SELECT 1 FROM comedy_meta WHERE key=?');
+    $checkTati->execute([$tatiImport]);
+    if(!$checkTati->fetchColumn()){
+        $db->exec('BEGIN IMMEDIATE');
+        try{
+            $checkTati->execute([$tatiImport]);
+            if(!$checkTati->fetchColumn()){
+                $club='comedy-tati-goes-underground';
+                $clubExists=$db->prepare('SELECT 1 FROM comedy_clubs WHERE id=?');
+                $clubExists->execute([$club]);
+                if($clubExists->fetchColumn()){
+                    $db->prepare('UPDATE comedy_clubs SET repeat_confirmed=1 WHERE id=?')->execute([$club]);
+                    $find=$db->prepare('SELECT id FROM comedy_shows WHERE club_id=? AND show_date=? AND status="published" ORDER BY id DESC');
+                    $find->execute([$club,'2026-12-26']);$shows=$find->fetchAll(PDO::FETCH_COLUMN);
+                    if($shows){
+                        // This is a venue rating; use the last published show of the date.
+                        $db->prepare('UPDATE comedy_shows SET score_location=4,score_ambience=5,score_service=5,score_value=4,revisit="Ja",updated_at=CURRENT_TIMESTAMP WHERE id=? AND status="published"')->execute([$shows[0]]);
+                    }else{
+                        $db->prepare('INSERT INTO comedy_shows(club_id,show_date,score_location,score_ambience,score_service,score_value,revisit,status,published_at) VALUES(?,?,4,5,5,4,"Ja","published",CURRENT_TIMESTAMP)')->execute([$club,'2026-12-26']);
+                    }
+                }
+                $db->prepare('INSERT INTO comedy_meta(key,value) VALUES(?,?)')->execute([$tatiImport,'2027-01-01']);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
     return $db;
 }
 function esc(?string $s): string { return htmlspecialchars($s ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
