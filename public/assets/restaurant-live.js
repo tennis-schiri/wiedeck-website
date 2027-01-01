@@ -7,6 +7,34 @@
     .then(function(response){if(!response.ok)throw new Error('Feed unavailable');return response.json();})
     .then(function(data){
       if(!data||!Array.isArray(data.reports))return;
+      var labels=english?{score_meal:'Food',score_drinks:'Drinks',score_service:'Service',score_ambience:'Atmosphere',score_value:'Value',score_food:'Food & drinks (earlier rating)'}:{score_meal:'Essen',score_drinks:'Getränke',score_service:'Service',score_ambience:'Ambiente',score_value:'Preis-Leistung',score_food:'Essen & Trinken (früher)'};
+      var publishedById=new Map((Array.isArray(data.published)?data.published:[]).map(function(v){return [v.id,v];}));
+      function summary(id){
+        var wrap=document.createElement('div');wrap.className='restaurant-rating-summary';
+        var rating=data.ratings&&data.ratings[id];
+        if(rating&&rating.scores){
+          var list=document.createElement('dl');list.className='restaurant-stars';
+          Object.keys(labels).forEach(function(key){
+            var value=rating.scores[key];if(typeof value!=='number'||value<0||value>5||!Number.isFinite(value))return;
+            var dt=document.createElement('dt');dt.textContent=labels[key];
+            var dd=document.createElement('dd');
+            var star=document.createElement('span');star.className='restaurant-star-symbols';star.setAttribute('aria-hidden','true');star.textContent='★'.repeat(Math.floor(value))+'☆'.repeat(5-Math.floor(value));
+            var number=document.createElement('span');number.textContent=value.toLocaleString(english?'en':'de-DE',{maximumFractionDigits:1})+'/5';
+            dd.append(star,number);list.append(dt,dd);
+          });
+          if(list.children.length){
+            var scores=Object.keys(labels).map(function(key){return rating.scores[key];}).filter(function(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=5;});
+            var average=document.createElement('p');average.className='restaurant-rating-average';average.textContent=(scores.reduce(function(a,b){return a+b;},0)/scores.length).toLocaleString(english?'en':'de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' / 5 ★';wrap.append(average,list);
+          }
+        }
+        var visit=publishedById.get(id);var count=visit?Number(visit.visit_count):0;
+        var again=data.returns&&data.returns[id];
+        var details=[];if(count>1)details.push(english?'Visited more than once ('+count+')':'Mehrfach besucht ('+count+')');
+        var returnLabels=english?{Ja:'Yes',Vielleicht:'Maybe',Nein:'No'}:{Ja:'Ja',Vielleicht:'Vielleicht',Nein:'Nein'};
+        if(Object.prototype.hasOwnProperty.call(returnLabels,again))details.push((english?'Would return: ':'Wieder hingehen: ')+returnLabels[again]);
+        if(details.length){var meta=document.createElement('p');meta.className='restaurant-rating-meta';meta.textContent=details.join(' · ');wrap.append(meta);}
+        return wrap;
+      }
       // Keep the city lists in sync with the saved database without exposing draft reviews.
       if(Array.isArray(data.directory)){
         var directoryIds=new Set();
@@ -32,7 +60,7 @@
             li=document.createElement('li');li.className='restaurant-list-entry';li.id=item.id;
             var main=document.createElement('span');main.className='restaurant-list-entry-main';
             var title=document.createElement('strong');title.textContent=item.name;main.append(title);
-            var status=document.createElement('span');status.className='restaurant-list-entry-status';status.textContent=english?'Report to follow':'Bericht folgt';
+            var status=document.createElement('span');status.className='restaurant-list-entry-status';status.textContent=english?'Not rated yet':'Noch nicht bewertet';
             li.append(main,status);
           }else{
             var titleNode=li.querySelector('.restaurant-list-entry-main > strong, .restaurant-list-entry-main > a');
@@ -82,8 +110,8 @@
           info.textContent=parts.join(' · ');
           var actions=document.createElement('div');actions.className='restaurant-note-actions';
           var link=document.createElement('a');link.href=(english?'../':'')+'redaktion/bericht.php?id='+encodeURIComponent(r.id);
-          link.textContent=english?'Read personal review ↗':'Persönlichen Bericht lesen ↗';
-          actions.append(link);content.append(type,title,info,actions);article.append(visual,content);featuredGrid.append(article);
+          link.textContent=english?'Visit details ↗':'Besuch ansehen ↗';
+          actions.append(link);content.append(type,title,info,summary(r.id),actions);article.append(visual,content);featuredGrid.append(article);
         });
         featured.hidden=false;
       }else if(featured){
@@ -94,11 +122,11 @@
         var entry=document.getElementById(r.id);
         if(entry){
           var status=entry.querySelector('.restaurant-list-entry-status');
-          if(status){status.textContent=english?'Report online':'Bericht online';status.classList.add('is-published');}
+          if(status){status.textContent=data.ratings&&data.ratings[r.id]?(english?'Rated':'Bewertet'):(english?'Visit online':'Besuch online');status.classList.add('is-published');}
           var main=entry.querySelector('.restaurant-list-entry-main');
           if(main && !main.querySelector('a[href*="bericht.php"]')){
             var a=document.createElement('a');a.href=url;a.className='restaurant-entry-report';
-            a.textContent=english?'Read personal review ↗':'Persönlichen Bericht lesen ↗';
+            a.textContent=english?'Visit details ↗':'Besuch ansehen ↗';
             main.appendChild(a);
           }
         }
@@ -126,6 +154,9 @@
           }
         });
       }
+      document.querySelectorAll('li.restaurant-list-entry').forEach(function(entry){
+        var details=summary(entry.id);if(details.children.length)entry.append(details);
+      });
       // Featured restaurants are shown above; avoid repeating them in the lower list.
       if(featured && !featured.hidden){
         var promotedIds=new Set(reports.slice(0,4).map(function(r){return r.id;}));

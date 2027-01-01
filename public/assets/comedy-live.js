@@ -15,12 +15,37 @@
     var node=document.createElement(tag);if(cls)node.className=cls;
     if(text!==undefined)node.textContent=String(text);return node;
   }
+  function venueRating(club){
+    var block=make('div','comedy-venue-rating');
+    var scores=club.ratings||{};
+    var fields={score_location:english?'Location':'Location',score_ambience:english?'Atmosphere':'Atmosphäre',score_service:'Service',score_value:english?'Value':'Preis-Leistung'};
+    var items=make('dl','comedy-rating-grid');
+    Object.keys(fields).forEach(function(key){
+      var score=Number(scores[key]);
+      if(!Number.isInteger(score)||score<1||score>5)return;
+      items.append(make('dt','',fields[key]));
+      var value=make('dd','');
+      var stars=make('span','comedy-rating-stars','★'.repeat(score)+'☆'.repeat(5-score));
+      stars.setAttribute('aria-hidden','true');
+      value.append(stars,make('span','comedy-rating-number',score+'/5'));
+      items.append(value);
+    });
+    if(items.childElementCount)block.append(items);
+    else block.append(make('span','comedy-rating-unrated',english?'Not rated yet':'Noch nicht bewertet'));
+    var badges=make('div','comedy-rating-badges');
+    if(club.repeat_visit===true)badges.append(make('span','',english?'Repeat visit':'Wiederholungsbesuch'));
+    var answers={Ja:english?'Yes':'Ja',Vielleicht:english?'Maybe':'Vielleicht',Nein:english?'No':'Nein'};
+    if(Object.prototype.hasOwnProperty.call(answers,club.revisit))badges.append(make('span','',(english?'Would return: ':'Würde wiederkommen: ')+answers[club.revisit]));
+    if(badges.childElementCount)block.append(badges);
+    return block;
+  }
   function url(id){return prefix+'redaktion/comedy-bericht.php?id='+encodeURIComponent(id);}
   fetch(prefix+'redaktion/comedy-feed.php',{cache:'no-store',credentials:'omit'})
     .then(function(r){if(!r.ok)throw new Error('Feed unavailable');return r.json();})
     .then(function(data){
       if(!data||!Array.isArray(data.directory)||!Array.isArray(data.reports))return;
       var reports=data.reports.filter(function(r){return r&&typeof r.id==='string'&&/^[a-z0-9-]+$/.test(r.id);});
+      var clubsById=new Map(data.directory.filter(function(c){return c&&typeof c.id==='string';}).map(function(c){return [c.id,c];}));
       var top=reports.slice(0,4),topIds=new Set(top.map(function(r){return r.id;}));
       featuredGrid.replaceChildren();
       if(top.length){
@@ -34,6 +59,7 @@
           var date=typeof r.show_date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(r.show_date)
             ?(english?r.show_date:r.show_date.slice(8)+'.'+r.show_date.slice(5,7)+'.'+r.show_date.slice(0,4)):'';
           if(date)body.append(make('p','', (english?'Last show: ':'Letzte Show: ')+date));
+          if(clubsById.has(r.id))body.append(venueRating(clubsById.get(r.id)));
           var actions=make('div','restaurant-note-actions');
           var link=make('a','',english?'Read my report ↗':'Meinen Bericht lesen ↗');link.href=url(r.id);
           actions.append(link);body.append(actions);card.append(artwork,body);featuredGrid.append(card);
@@ -64,7 +90,7 @@
             var link=make('a','comedy-place-link',english?'View appearances ↗':'Auftritte ansehen ↗');
             link.href=url(club.id);li.append(link);
           }
-          li.append(meta);list.append(li);
+          li.append(meta,venueRating(club));list.append(li);
         });group.append(list);root.append(group);
       });
     }).catch(function(){/* Static list remains available without the editorial API. */});

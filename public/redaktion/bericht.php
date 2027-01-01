@@ -11,7 +11,7 @@ $stmt=db()->prepare('SELECT * FROM visits
 $stmt->execute([$id]);$visits=$stmt->fetchAll();
 if(!$visits){http_response_code(404);exit('Noch kein Besuch veröffentlicht.');}
 $photoQuery=db()->prepare('SELECT id,caption FROM photos WHERE restaurant_id=? AND visit_id=? ORDER BY id');
-$ratingLabels=['score_food'=>'Essen & Trinken','score_ambience'=>'Atmosphäre','score_service'=>'Service','score_value'=>'Preis-Leistung'];
+$ratingLabels=restaurant_rating_labels()+['score_food'=>'Essen & Trinken (frühere Bewertung)'];
 $sections=['impression'=>'Erster Eindruck','food_text'=>'Essen & Trinken','ambience_text'=>'Atmosphäre',
 'service_text'=>'Service','value_text'=>'Preis-Leistung','highlights'=>'Was besonders gut war',
 'shortcomings'=>'Was mich gestört hat','verdict'=>'Mein Fazit'];
@@ -29,7 +29,7 @@ $sections=['impression'=>'Erster Eindruck','food_text'=>'Essen & Trinken','ambie
 <?php foreach($visits as $index=>$v):?><a href="#besuch-<?=$v['id']?>"><?=esc(date('d.m.Y',strtotime($v['visit_date'])))?></a><?php endforeach;?></nav>
 <?php foreach($visits as $index=>$v):
     $photoQuery->execute([$id,$v['id']]);$photos=$photoQuery->fetchAll();
-    $ratings=[];foreach($ratingLabels as $key=>$label)if($v[$key]!==null)$ratings[]=(int)$v[$key];
+    $ratings=restaurant_ratings($v);
     $average=$ratings?round(array_sum($ratings)/count($ratings),1):null;
 ?>
 <article class="public-visit" id="besuch-<?=$v['id']?>">
@@ -44,8 +44,8 @@ $sections=['impression'=>'Erster Eindruck','food_text'=>'Essen & Trinken','ambie
 <div class="public-report-body"><?php foreach($sections as $key=>$heading):if(trim((string)$v[$key])==='')continue;?>
 <section><h3><?=esc($heading)?></h3><p><?=nl2br(esc($v[$key]))?></p></section><?php endforeach;?>
 <?php if($average!==null):?><section class="public-report-rating"><h3>Meine Bewertung</h3>
-<p class="average"><?=esc(number_format($average,1,',','.'))?> / 10 ★</p><div class="ratings">
-<?php foreach($ratingLabels as $key=>$label):if($v[$key]===null)continue;?><div><span><?=esc($label)?></span><strong><?=esc((string)$v[$key])?> / 10 ★</strong></div><?php endforeach;?>
+<p class="average"><?=esc(number_format($average,1,',','.'))?> / 5 ★</p><div class="ratings">
+<?php foreach($ratings as $key=>$value):?><div><span><?=esc($ratingLabels[$key])?></span><strong><?=esc(number_format($value,1,',','.'))?> / 5 ★</strong></div><?php endforeach;?>
 </div></section><?php endif;?>
 <?php if($v['revisit']!==''):?><p class="revisit">Würde ich wiederkommen? <strong><?=esc($v['revisit'])?></strong></p><?php endif;?>
 </div></article>

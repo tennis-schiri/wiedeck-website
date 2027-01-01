@@ -78,3 +78,9 @@ html[data-theme="dark"] .restaurant-list-entry-status.is-published{color:#a4dbb9
 .restaurant-journal-grid .restaurant-note-visual{background:linear-gradient(145deg,#5b7585,#253745)}
 .restaurant-journal-grid .restaurant-note-content{justify-content:center}
 .restaurant-journal-grid .restaurant-note-content p{margin-top:8px}
+
+/* Compact personal rating, with precise numeric values and distinct unrated state. */
+.restaurant-rating-summary{width:100%;margin-top:5px}.restaurant-rating-summary:empty{display:none}.restaurant-stars{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin:0;font-size:12px;line-height:1.45;align-items:center}.restaurant-stars dt{color:var(--muted);overflow-wrap:anywhere}.restaurant-stars dd{display:flex;align-items:center;gap:5px;margin:0;font-size:11px;font-weight:700;white-space:nowrap}.restaurant-star-symbols{color:#946400;letter-spacing:1px;font-size:13px}html[data-theme="dark"] .restaurant-star-symbols{color:#f5ce75}.restaurant-rating-meta,.restaurant-note-content .restaurant-rating-meta{margin:8px 0 0;font-size:11px;line-height:1.5;color:var(--muted)}
+@media(max-width:850px){.restaurant-city ul{grid-template-columns:1fr}.restaurant-city li:nth-last-child(2){border-bottom:1px solid var(--line)}}
+
+.restaurant-rating-average,.restaurant-note-content .restaurant-rating-average{font-weight:800;font-size:16px;margin:0 0 7px;color:var(--ink)}

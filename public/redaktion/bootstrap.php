@@ -58,6 +58,17 @@ function db(): PDO {
         score_food INTEGER, score_ambience INTEGER, score_service INTEGER, score_value INTEGER,
         status TEXT NOT NULL DEFAULT "draft" CHECK(status IN ("draft","published")),
         published_at TEXT, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+    // New separate ratings retain the original combined food/drink score unchanged.
+    $visitColumns=array_column($db->query('PRAGMA table_info(visits)')->fetchAll(),'name');
+    foreach(['score_meal','score_drinks'] as $column) {
+        if(!in_array($column,$visitColumns,true)) {
+            try {$db->exec('ALTER TABLE visits ADD COLUMN '.$column.' INTEGER');}
+            catch(PDOException $e) {
+                // A concurrent request may have already added this column.
+                if(!in_array($column,array_column($db->query('PRAGMA table_info(visits)')->fetchAll(),'name'),true)) throw $e;
+            }
+        }
+    }
     $db->exec('CREATE INDEX IF NOT EXISTS visits_restaurant ON visits(restaurant_id,visit_date DESC,id DESC)');
     $columns=$db->query('PRAGMA table_info(photos)')->fetchAll();
     if (!in_array('visit_id',array_column($columns,'name'),true)) {
@@ -132,6 +143,44 @@ function db(): PDO {
             $add->execute([(string)($row['address']??''),(string)($row['website']??''),(string)($row['cuisine']??''),(string)$row['id']]);
         }
     }
+    // Owner-approved public ratings from 1 January 2027, imported once.
+    // Never publish or copy any existing private draft, notes, images or companions.
+    $ratingsImport='ratings-2027-01-01-v1';
+    $ratingImportCheck=$db->prepare('SELECT 1 FROM restaurant_imports WHERE name=?');
+    $ratingImportCheck->execute([$ratingsImport]);
+    if(!$ratingImportCheck->fetchColumn()) {
+        $db->exec('BEGIN IMMEDIATE');
+        try {
+            $ratingImportCheck->execute([$ratingsImport]);
+            if(!$ratingImportCheck->fetchColumn()) {
+                // Scores use half-star units in legacy storage. Only explicitly supplied ratings.
+                $initialRatings=[
+                    ['own-lisboa-bar-berlin','Lisboa Bar','Berlin','Portugiesisch','2027-01-01',10,10,10,10,8,'Vielleicht',''],
+                    ['place-berlin-08','KERB','Berlin','','2026-12-30',10,10,6,6,10,'Ja','Selbstbedienung. Nur Getränke können per App bestellt werden, sofern sie funktioniert.'],
+                    ['own-aleppo-supper-club-berlin','Aleppo Supper Club','Berlin','Syrisch','2026-12-23',10,8,6,6,8,'Vielleicht','']
+                ];
+                $findVenue=$db->prepare('SELECT id FROM restaurants WHERE (id=? OR (name=? COLLATE NOCASE AND city=? COLLATE NOCASE)) ORDER BY CASE WHEN id=? THEN 0 ELSE 1 END');
+                $newVenue=$db->prepare('INSERT INTO restaurants(id,name,city,cuisine) VALUES(?,?,?,?)');
+                $findVisit=$db->prepare('SELECT id FROM visits WHERE restaurant_id=? AND visit_date=? AND status="published"');
+                $newVisit=$db->prepare('INSERT INTO visits(restaurant_id,visit_date,score_meal,score_drinks,score_service,score_ambience,score_value,revisit,verdict,status,published_at) VALUES(?,?,?,?,?,?,?,?,?,"published",CURRENT_TIMESTAMP)');
+                $updateVisit=$db->prepare('UPDATE visits SET score_meal=?,score_drinks=?,score_service=?,score_ambience=?,score_value=?,revisit=?,verdict=CASE WHEN verdict="" THEN ? ELSE verdict END,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status="published"');
+                foreach($initialRatings as [$preferred,$name,$city,$cuisine,$date,$meal,$drinks,$service,$ambience,$value,$again,$comment]) {
+                    $findVenue->execute([$preferred,$name,$city,$preferred]);
+                    $venues=$findVenue->fetchAll(PDO::FETCH_COLUMN);
+                    if(count($venues)>1) continue; // Ambiguous identity remains for editorial resolution.
+                    $id=$venues[0]??$preferred;
+                    if(!$venues)$newVenue->execute([$id,$name,$city,$cuisine]);
+                    $findVisit->execute([$id,$date]);
+                    $matches=$findVisit->fetchAll(PDO::FETCH_COLUMN);
+                    if(count($matches)>1)continue;
+                    if($matches)$updateVisit->execute([$meal,$drinks,$service,$ambience,$value,$again,$comment,$matches[0]]);
+                    else $newVisit->execute([$id,$date,$meal,$drinks,$service,$ambience,$value,$again,$comment]);
+                }
+                $db->prepare('INSERT INTO restaurant_imports(name) VALUES(?)')->execute([$ratingsImport]);
+            }
+            $db->exec('COMMIT');
+        } catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
     // Comedy shares the same authenticated editorial database, with separate club/show tables.
     $db->exec('CREATE TABLE IF NOT EXISTS comedy_clubs (
         id TEXT PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL DEFAULT "",
@@ -145,6 +194,25 @@ function db(): PDO {
         report_text TEXT NOT NULL DEFAULT "",
         status TEXT NOT NULL DEFAULT "draft" CHECK(status IN ("draft","published")),
         published_at TEXT, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+    // Optional venue-only scores on each visit; existing visits remain unrated.
+    $comedyRatingColumns=[
+        'score_location'=>'INTEGER CHECK(score_location BETWEEN 1 AND 5)',
+        'score_ambience'=>'INTEGER CHECK(score_ambience BETWEEN 1 AND 5)',
+        'score_service'=>'INTEGER CHECK(score_service BETWEEN 1 AND 5)',
+        'score_value'=>'INTEGER CHECK(score_value BETWEEN 1 AND 5)',
+        'revisit'=>"TEXT NOT NULL DEFAULT '' CHECK(revisit IN ('','Ja','Vielleicht','Nein'))"
+    ];
+    $comedyColumns=array_column($db->query('PRAGMA table_info(comedy_shows)')->fetchAll(),'name');
+    if(array_diff(array_keys($comedyRatingColumns),$comedyColumns)){
+        $db->exec('BEGIN IMMEDIATE');
+        try{
+            $comedyColumns=array_column($db->query('PRAGMA table_info(comedy_shows)')->fetchAll(),'name');
+            foreach($comedyRatingColumns as $column=>$definition){
+                if(!in_array($column,$comedyColumns,true))$db->exec("ALTER TABLE comedy_shows ADD COLUMN $column $definition");
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
     $db->exec('CREATE INDEX IF NOT EXISTS comedy_shows_club ON comedy_shows(club_id,show_date DESC,id DESC)');
     // First-time-only seed. Deleting a club must not resurrect it on later requests.
     $db->exec('CREATE TABLE IF NOT EXISTS comedy_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
@@ -225,6 +293,21 @@ function rating($v): ?int {
     if (!is_string($v) && !is_int($v)) return null;
     if (!preg_match('/^(10|[0-9])$/', (string)$v)) return null;
     return (int)$v;
+}
+// The database retains the established 0–10 units (one unit = half a star).
+function restaurant_rating_labels(): array {
+    return ['score_meal'=>'Essen','score_drinks'=>'Getränke','score_service'=>'Service','score_ambience'=>'Ambiente','score_value'=>'Preis-Leistung'];
+}
+function restaurant_ratings(array $visit): array {
+    $result=[];
+    foreach(restaurant_rating_labels() as $key=>$label) {
+        if(isset($visit[$key])) $result[$key]=(int)$visit[$key]/2;
+    }
+    // Never invent separate meal or drink marks from an older combined rating.
+    if(!isset($result['score_meal']) && !isset($result['score_drinks']) && isset($visit['score_food'])) {
+        $result=['score_food'=>(int)$visit['score_food']/2]+$result;
+    }
+    return $result;
 }
 function json_output(array $data): never {
     header('Content-Type: application/json; charset=utf-8');

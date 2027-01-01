@@ -25,3 +25,13 @@
 .comedy-external{margin:28px 0}
 .comedy-external a{color:var(--accent);font-weight:700}
 @media(max-width:750px){.comedy-directory-groups{grid-template-columns:1fr}.comedy-group{padding:16px}}
+
+/* Venue scores are an optional, compact row below the existing visit counts. */
+.comedy-venue-rating{flex-basis:100%;width:100%;min-width:0;font-size:12px;line-height:1.55}
+.comedy-rating-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;margin:6px 0}
+.comedy-rating-grid dt,.comedy-rating-grid dd{margin:0}
+.comedy-rating-grid dd{white-space:nowrap;display:flex;gap:6px;align-items:center}
+.comedy-rating-stars{color:var(--accent);letter-spacing:.04em}
+.comedy-rating-number,.comedy-rating-unrated{color:var(--muted)}
+.comedy-rating-badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}
+.comedy-rating-badges span{background:var(--chip);border:1px solid var(--line);border-radius:20px;padding:3px 8px;overflow-wrap:anywhere}

@@ -80,12 +80,12 @@ Auf der Projektübersicht wird **TENNILO Umpire** bewusst ohne Funktionsdetails 
 
 ## Restaurant-Tagebuch (DE / EN)
 
-- `public/restaurants.html` und `public/en/restaurants.html`: Die obere Kartenübersicht wird nur angezeigt, wenn veröffentlichte Besuchsberichte vorhanden sind. Sie enthält höchstens vier Restaurants, nach letztem Veröffentlichungsdatum sortiert. Diese Einträge werden nicht nochmals in der darunterliegenden Städteliste angezeigt.
-- `public/redaktion/`: Passwortgeschütztes Backend für Restaurant-Stammdaten und beliebig viele getrennte Besuche pro Restaurant. 0–10-Sterne-Bewertungen, Fotos und Entwürfe bleiben bestehen.
+- `public/restaurants.html` und `public/en/restaurants.html`: Die obere Kartenübersicht wird nur angezeigt, wenn veröffentlichte Besuchsberichte vorhanden sind. Sie enthält höchstens vier Restaurants mit veröffentlichten Bewertungen oder Textberichten, nach letztem Veröffentlichungsdatum sortiert. Diese Einträge werden nicht nochmals in der darunterliegenden Städteliste angezeigt.
+- `public/redaktion/`: Passwortgeschütztes Backend für Restaurant-Stammdaten und beliebig viele getrennte Besuche pro Restaurant. 1–5 Sterne je Besuch in Essen, Getränke, Service, Ambiente und Preis-Leistung. Alte 0–10-Werte bleiben unverändert in der Datenbank und werden auf der Fünf-Sterne-Skala angezeigt; eine bisher gemeinsame Essen-&-Trinken-Note wird nicht künstlich aufgeteilt. Text, Fotos und Entwürfe bleiben bestehen.
 - Die 23 auf der Startseite dokumentierten Hard Rock Cafes (mit zwei getrennten Londoner Standorten) gehören als eigenständige Restaurantdatensätze zur Liste: insgesamt **69 Lokale in 24 Städten**. Sie werden bei bestehenden Installationen **einmalig** ergänzt. Es werden keine persönlichen Restaurantbesuche, Bewertungen oder Berichte erfunden; spätere Löschungen werden nicht automatisch rückgängig gemacht.
 - **Besuchsformulare:** Nur das Datum ist bei Restaurants und Comedy-Shows Pflicht; auch veröffentlichte Einträge dürfen ohne Bericht, Bewertungen oder Fotos gespeichert werden.
 - Bei Formularfehlern zeigt der Server exakt die gerade eingegebenen Texte, Bewertungen und den Veröffentlichungsstatus erneut an, statt die alten Datenbankwerte zu laden. Das lokale Skript `redaktion/visits-draft.js` hält zusätzlich ungespeicherte Änderungen bis zum Schließen des Browser-Tabs in `sessionStorage` fest; nach erfolgreichem Speichern wird die Zwischensicherung gelöscht. Keine externe Übertragung.
-- Auf `restaurants.html` werden date-only freigegebene Besuche in der Städteliste als „Besuch online“ verlinkt; die oberen maximal vier Karten bleiben Restaurants mit tatsächlich veröffentlichten Textberichten vorbehalten.
+- Auf `restaurants.html` werden date-only freigegebene Besuche in der Städteliste als „Besuch online“ verlinkt; die oberen maximal vier Karten bleiben Restaurants mit tatsächlich veröffentlichten Bewertungen oder Textberichten vorbehalten. Die Liste zeigt die Bewertung des zuletzt bewerteten veröffentlichten Besuchs; Wiederbesuch aus öffentlich erfassten Besuchen und die letzte explizite Rückkehr-Antwort.
 
 ## Berichte ohne externe KI-Dienste
 
@@ -95,7 +95,7 @@ Restaurant- und Comedyberichte werden ausschließlich manuell im geschützten Ba
 
 - `/redaktion/` bietet nach dem Login den neuen Bereich `/redaktion/comedy.php`. Dieselbe Sitzung, derselbe geschützte SQLite-Speicher und dieselbe JSON-Datensicherung (Comedy-Clubs und Auftritte inklusive).
 - Clubs und Shows haben eigene Datenbanktabellen. Die 26 bisher auf der Startseite aufgeführten Locations werden einmalig übernommen; manuell gelöschte Clubs werden nicht automatisch neu angelegt.
-- Pro Show: Datum, optionale Bezeichnung, Comedians (ein Name pro Zeile), private Notizen und optional ein freier persönlicher Bericht. **Keine Künstlerbewertungen**. Die Redaktion zählt Besuche und unterschiedliche Comedians.
+- Pro Show: Datum, optionale Bezeichnung, Comedians (ein Name pro Zeile), private Notizen und optional ein freier persönlicher Bericht. **Keine Künstlerbewertungen**. Location, Atmosphäre, Service und Preis-Leistung können je Besuch mit 1–5 Sternen bewertet werden; optional die ausdrückliche Rückkehr-Absicht. Die Redaktion zählt Besuche und unterschiedliche Comedians.
 - Mit `Privat` bleibt die Show intern; `Öffentlich` erlaubt es, Datum und Lineup auf der Website sowie die Club-Zähler anzuzeigen. Ein Bericht ist dafür **nicht erforderlich**.
 - `/comedy.html` und `/en/comedy.html` zeigen maximal vier Clubs mit veröffentlichten persönlichen Berichten. Die übrigen Clubs bleiben darunter aufgelistet. Die Startseite verlinkt das Comedy-Tagebuch.
 

@@ -15,3 +15,5 @@
 .comedy-show-list a.active{border-color:var(--accent);background:var(--panel2)}
 .comedy-show-list small{font-size:11px;color:var(--muted);font-weight:400}
 @media(max-width:670px){.comedy-show-head{display:block}.comedy-show-head form{margin-top:15px}}
+
+.visit-extra{min-width:0;border:1px solid var(--line);border-radius:15px;padding:14px;background:var(--panel)}.visit-extra summary{font-weight:700;color:var(--accent);cursor:pointer}.visit-extra fieldset{margin-top:15px}
