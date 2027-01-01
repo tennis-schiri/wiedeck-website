@@ -321,6 +321,59 @@ function db(): PDO {
             $db->exec('COMMIT');
         }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
     }
+    // Venue-wide historical repeat confirmation; independent of a visit's return preference.
+    foreach(['restaurants','comedy_clubs'] as $table){
+        if(!in_array('repeat_confirmed',array_column($db->query("PRAGMA table_info($table)")->fetchAll(),'name'),true)){
+            $db->exec('BEGIN IMMEDIATE');
+            try{
+                if(!in_array('repeat_confirmed',array_column($db->query("PRAGMA table_info($table)")->fetchAll(),'name'),true))
+                    $db->exec("ALTER TABLE $table ADD COLUMN repeat_confirmed INTEGER CHECK(repeat_confirmed IN (0,1))");
+                $db->exec('COMMIT');
+            }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+        }
+    }
+    // Owner-confirmed historical repeats, once, after all venue imports. No new visits/dates.
+    $repeatImport='restaurant-repeat-confirmed-2027-01-01-v1';
+    $checkRepeat=$db->prepare('SELECT 1 FROM restaurant_imports WHERE name=?');
+    $checkRepeat->execute([$repeatImport]);
+    if(!$checkRepeat->fetchColumn()){
+        $db->exec('BEGIN IMMEDIATE');
+        try{
+            $checkRepeat->execute([$repeatImport]);
+            if(!$checkRepeat->fetchColumn()){
+                $findRepeat=$db->prepare('SELECT id FROM restaurants WHERE id=? OR (name=? COLLATE NOCASE AND city=? COLLATE NOCASE)');
+                $setRepeat=$db->prepare('UPDATE restaurants SET repeat_confirmed=? WHERE id=? AND repeat_confirmed IS NULL');
+                foreach([
+                    ['own-lisboa-bar-berlin','Lisboa Bar','Berlin',0],
+                    ['place-berlin-08','KERB','Berlin',1],
+                    ['own-aleppo-supper-club-berlin','Aleppo Supper Club','Berlin',0],
+                    ['own-hops-barley-berlin','Hops & Barley','Berlin',1]
+                ] as [$preferred,$name,$city,$repeat]){
+                    $findRepeat->execute([$preferred,$name,$city]);
+                    $matches=$findRepeat->fetchAll(PDO::FETCH_COLUMN);
+                    if(count($matches)===1)$setRepeat->execute([$repeat,$matches[0]]);
+                }
+                $db->prepare('INSERT INTO restaurant_imports(name) VALUES(?)')->execute([$repeatImport]);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
+    $comedyRepeatImport='comedy-repeat-confirmed-2027-01-01-v1';
+    $checkComedyRepeat=$db->prepare('SELECT 1 FROM comedy_meta WHERE key=?');
+    $checkComedyRepeat->execute([$comedyRepeatImport]);
+    if(!$checkComedyRepeat->fetchColumn()){
+        $db->exec('BEGIN IMMEDIATE');
+        try{
+            $checkComedyRepeat->execute([$comedyRepeatImport]);
+            if(!$checkComedyRepeat->fetchColumn()){
+                $setComedyRepeat=$db->prepare('UPDATE comedy_clubs SET repeat_confirmed=1 WHERE id=? AND repeat_confirmed IS NULL');
+                foreach(['comedy-kerb-foodhall-pink-room','comedy-the-floating-lounge'] as $clubId)
+                    $setComedyRepeat->execute([$clubId]);
+                $db->prepare('INSERT INTO comedy_meta(key,value) VALUES(?,?)')->execute([$comedyRepeatImport,'2027-01-01']);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
     return $db;
 }
 function esc(?string $s): string { return htmlspecialchars($s ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }

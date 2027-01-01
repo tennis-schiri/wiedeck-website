@@ -45,10 +45,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                 $address=mb_substr(trim((string)($_POST['address']??'')),0,320);
                 $cuisine=mb_substr(trim((string)($_POST['cuisine']??'')),0,320);
                 $website=mb_substr(trim((string)($_POST['website']??'')),0,320);
+                $repeatRaw=$_POST['repeat_confirmed']??null;
+                $repeatValue=in_array($repeatRaw,['0','1'],true)?(int)$repeatRaw:null;
                 if($name===''||$city==='')$error='Restaurantname und Stadt sind Pflicht.';
                 elseif($website!=='' && (!filter_var($website,FILTER_VALIDATE_URL)||!str_starts_with($website,'https://')))$error='Bitte gültige HTTPS-Adresse eingeben.';
+                elseif($repeatRaw!==null&&!in_array($repeatRaw,['','0','1'],true))$error='Ungültige Angabe zu früheren Besuchen.';
                 else{
-                    db()->prepare('UPDATE restaurants SET name=?,city=?,address=?,cuisine=?,website=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$name,$city,$address,$cuisine,$website,$id]);
+                    db()->prepare('UPDATE restaurants SET name=?,city=?,address=?,cuisine=?,website=?,repeat_confirmed=CASE WHEN ? THEN ? ELSE repeat_confirmed END,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$name,$city,$address,$cuisine,$website,$repeatRaw!==null?1:0,$repeatValue,$id]);
                     redirect('index.php?id='.rawurlencode($id).'&saved=1');
                 }
             }
@@ -103,6 +106,8 @@ if($ready){
 <form method="post" class="editor-form"><input type="hidden" name="csrf" value="<?=esc(csrf())?>"><input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?=esc($selected['id'])?>">
 <fieldset><legend>Allgemeine Angaben – gelten für alle Besuche</legend>
 <div class="two"><?php foreach(['name'=>'Name','city'=>'Stadt','address'=>'Adresse','cuisine'=>'Küchenrichtung','website'=>'Restaurantwebsite (https://)'] as $k=>$label):?><label class="field"><span><?=$label?></span><input name="<?=$k?>" value="<?=esc($selected[$k])?>" <?=$k==='name'||$k==='city'?'required':''?>></label><?php endforeach;?></div>
+<label class="field"><span>Schon mehrfach besucht? (öffentlich)</span><select name="repeat_confirmed"><option value="">Unbekannt / automatisch</option><option value="1" <?=$selected['repeat_confirmed']!==null&&(int)$selected['repeat_confirmed']===1?'selected':''?>>Ja</option><option value="0" <?=$selected['repeat_confirmed']!==null&&(int)$selected['repeat_confirmed']===0?'selected':''?>>Nein</option></select></label>
+<p class="help">Frühere Besuche ohne Datum kannst du hier bestätigen. Ab zwei erfassten öffentlichen Besuchen wird „Mehrfach besucht“ automatisch angezeigt. Keine Besuchszahl wird ergänzt.</p>
 <button class="primary">Stammdaten speichern</button></fieldset></form>
 <details class="danger-zone"><summary>Restaurant samt aller Besuche löschen</summary><p>Achtung: Das Restaurant, sämtliche Besuchsberichte und Fotos werden dauerhaft gelöscht.</p><form method="post"><input type="hidden" name="csrf" value="<?=esc(csrf())?>"><input type="hidden" name="id" value="<?=esc($selected['id'])?>"><button class="danger" name="action" value="delete">Endgültig löschen</button></form></details>
 <?php else:?><p>Bitte Restaurant auswählen oder neu anlegen.</p><?php endif;?></section></div>

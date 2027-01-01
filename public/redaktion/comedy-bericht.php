@@ -5,10 +5,11 @@ $id=(string)($_GET['id']??'');
 $stmt=db()->prepare('SELECT id,name,city,category,website FROM comedy_clubs WHERE id=?');
 $stmt->execute([$id]);$club=$stmt->fetch();
 if(!$club){http_response_code(404);exit('Club nicht gefunden.');}
+$today=(new DateTimeImmutable('today',new DateTimeZone('Europe/Berlin')))->format('Y-m-d');
 $stmt=db()->prepare('SELECT show_date,title,comedians,report_text FROM comedy_shows
-    WHERE club_id=? AND status="published" AND show_date!=""
+    WHERE club_id=? AND status="published" AND show_date!="" AND show_date<=?
     ORDER BY show_date DESC,id DESC');
-$stmt->execute([$id]);$shows=$stmt->fetchAll();
+$stmt->execute([$id,$today]);$shows=$stmt->fetchAll();
 if(!$shows){http_response_code(404);exit('Noch keine öffentlich freigegebenen Shows.');}
 $unique=[];
 foreach($shows as $show)foreach(preg_split('/\r\n|\r|\n/u',$show['comedians']) as $name){

@@ -3,15 +3,16 @@ declare(strict_types=1);
 require __DIR__.'/bootstrap.php';
 header('Cache-Control: public, max-age=120');
 // All clubs are public; only explicitly published shows contribute public counters.
-$clubs=db()->query('SELECT id,name,city,category,website FROM comedy_clubs
+$clubs=db()->query('SELECT id,name,city,category,website,repeat_confirmed FROM comedy_clubs
     ORDER BY category,name COLLATE NOCASE')->fetchAll();
-$shows=db()->query('SELECT s.id,s.club_id,s.show_date,s.title,s.comedians,s.report_text,
+$today=(new DateTimeImmutable('today',new DateTimeZone('Europe/Berlin')))->format('Y-m-d');
+$showsQuery=db()->prepare('SELECT s.id,s.club_id,s.show_date,s.title,s.comedians,s.report_text,
     s.published_at,s.score_location,s.score_ambience,s.score_service,s.score_value,s.revisit,c.name,c.city,c.category
     FROM comedy_shows s JOIN comedy_clubs c ON c.id=s.club_id
-    WHERE s.status="published" AND s.show_date!=""
-    ORDER BY s.published_at DESC,s.id DESC')->fetchAll();
+    WHERE s.status="published" AND s.show_date!="" AND s.show_date<=?
+    ORDER BY s.published_at DESC,s.id DESC');
+$showsQuery->execute([$today]);$shows=$showsQuery->fetchAll();
 $totals=[];$reports=[];$featuredClubs=[];$latestRatings=[];$latestReturn=[];$actualCounts=[];
-$today=(new DateTimeImmutable('today',new DateTimeZone('Europe/Berlin')))->format('Y-m-d');
 $scoreFields=['score_location','score_ambience','score_service','score_value'];
 foreach($shows as $show){
     $id=$show['club_id'];
@@ -47,7 +48,8 @@ foreach($clubs as &$club){
     $id=$club['id'];
     $club['show_count']=$totals[$id]['shows']??0;
     $club['comedians_count']=count($totals[$id]['comedians']??[]);
-    $club['repeat_visit']=($actualCounts[$id]??0)>=2;
+    $club['repeat_visit']=(int)$club['repeat_confirmed']===1||($actualCounts[$id]??0)>=2;
+    unset($club['repeat_confirmed']);
     $club['ratings']=$latestRatings[$id]['scores']??(object)[];
     $club['rating_date']=$latestRatings[$id]['date']??null;
     $club['revisit']=$latestReturn[$id]['answer']??null;

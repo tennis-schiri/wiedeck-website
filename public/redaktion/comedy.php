@@ -25,12 +25,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $name=mb_substr(trim((string)($_POST['name']??'')),0,140);
         $city=mb_substr(trim((string)($_POST['city']??'')),0,100);
         $website=mb_substr(trim((string)($_POST['website']??'')),0,320);
+        $repeatRaw=$_POST['repeat_confirmed']??null;
+        $repeatValue=in_array($repeatRaw,['0','1'],true)?(int)$repeatRaw:null;
         $category=in_array($_POST['category']??'', ['Clubs & kleine Bühnen','Andere Bühnen & besondere Orte'],true)?$_POST['category']:'Andere Bühnen & besondere Orte';
         if($name===''||$city==='')$error='Name und Stadt eingeben.';
         elseif($website!==''&&(!filter_var($website,FILTER_VALIDATE_URL)||!str_starts_with($website,'https://')))$error='Nur HTTPS-Websites zulässig.';
+        elseif($repeatRaw!==null&&!in_array($repeatRaw,['','0','1'],true))$error='Ungültige Angabe zu früheren Besuchen.';
         else{
-            $stmt=db()->prepare('UPDATE comedy_clubs SET name=?,city=?,category=?,website=?,updated_at=CURRENT_TIMESTAMP WHERE id=?');
-            $stmt->execute([$name,$city,$category,$website,$clubId]);
+            $stmt=db()->prepare('UPDATE comedy_clubs SET name=?,city=?,category=?,website=?,repeat_confirmed=CASE WHEN ? THEN ? ELSE repeat_confirmed END,updated_at=CURRENT_TIMESTAMP WHERE id=?');
+            $stmt->execute([$name,$city,$category,$website,$repeatRaw!==null?1:0,$repeatValue,$clubId]);
             redirect('comedy.php?club='.rawurlencode($clubId).'&saved=1');
         }
     }
@@ -116,7 +119,7 @@ if($club){
 <strong><?=esc($c['name'])?></strong><small><?=esc($c['city'])?> · <?=(int)$c['actual_visits']?> Besuche · <?=(int)$c['published']?> freigegeben</small></a><?php endforeach;?></nav>
 <a class="backup" href="index.php?action=backup">Gesamtsicherung (Restaurants + Comedy) ↗</a>
 </aside><section class="editor"><?php if($club):?>
-<div class="editor-title"><div><span class="eyebrow">CLUB-STAMMDATEN</span><h2><?=esc($club['name'])?></h2><p><?=esc($club['city'])?> · <?=(int)$club['actual_visits']?> Besuche<?=((int)$club['actual_visits']>1?' · Wiederholungsbesuch':'')?></p></div></div>
+<div class="editor-title"><div><span class="eyebrow">CLUB-STAMMDATEN</span><h2><?=esc($club['name'])?></h2><p><?=esc($club['city'])?> · <?=(int)$club['actual_visits']?> Besuche<?=((int)$club['actual_visits']>1||(int)$club['repeat_confirmed']===1?' · Mehrfach besucht':'')?></p></div></div>
 <form method="post" class="editor-form"><input type="hidden" name="csrf" value="<?=esc(csrf())?>">
 <input type="hidden" name="club_id" value="<?=esc($clubId)?>">
 <fieldset><legend>Location</legend><div class="two">
@@ -124,7 +127,10 @@ if($club){
 <label class="field"><span>Stadt</span><input name="city" value="<?=esc($club['city'])?>" required></label>
 <label class="field"><span>Kategorie</span><select name="category"><?php foreach(['Clubs & kleine Bühnen','Andere Bühnen & besondere Orte'] as $cat):?><option value="<?=esc($cat)?>" <?=$club['category']===$cat?'selected':''?>><?=esc($cat)?></option><?php endforeach;?></select></label>
 <label class="field"><span>Website (https://)</span><input name="website" value="<?=esc($club['website'])?>"></label>
-</div><button class="primary" name="action" value="save_club">Club speichern</button></fieldset>
+</div>
+<label class="field"><span>Schon mehrfach besucht? (öffentlich)</span><select name="repeat_confirmed"><option value="">Unbekannt / automatisch</option><option value="1" <?=$club['repeat_confirmed']!==null&&(int)$club['repeat_confirmed']===1?'selected':''?>>Ja</option><option value="0" <?=$club['repeat_confirmed']!==null&&(int)$club['repeat_confirmed']===0?'selected':''?>>Nein</option></select></label>
+<p class="help">Frühere Besuche ohne Datum kannst du hier bestätigen. Ab zwei erfassten öffentlichen Besuchen wird „Mehrfach besucht“ automatisch angezeigt. Keine Besuchszahl wird ergänzt.</p>
+<button class="primary" name="action" value="save_club">Club speichern</button></fieldset>
 </form>
 <div class="comedy-show-head"><div><h3>Besuche &amp; Shows</h3><p>Jeder datierte, stattgefundene Besuch wird gezählt. Comedians bitte einzeln pro Zeile erfassen – auch wenn du keinen Bericht schreiben willst.</p></div>
 <form method="post"><input type="hidden" name="csrf" value="<?=esc(csrf())?>"><input type="hidden" name="club_id" value="<?=esc($clubId)?>">

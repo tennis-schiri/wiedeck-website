@@ -23,7 +23,7 @@ $rows=db()->query('SELECT
            OR v.score_service IS NOT NULL OR v.score_ambience IS NOT NULL OR v.score_value IS NOT NULL)
     GROUP BY r.id,r.name,r.city,r.cuisine
     ORDER BY published_at DESC,visit_date DESC')->fetchAll();
-$directory=db()->query('SELECT id,name,city FROM restaurants
+$directory=db()->query('SELECT id,name,city,repeat_confirmed FROM restaurants
     WHERE id LIKE "place-%" OR EXISTS (
       SELECT 1 FROM visits v WHERE v.restaurant_id=restaurants.id AND v.status="published"
         AND v.visit_date!=""
@@ -34,6 +34,13 @@ $published=db()->query('SELECT restaurant_id AS id,COUNT(*) AS visit_count
     FROM visits WHERE status="published" AND visit_date!="" AND visit_date<='.$todaySql.'
     GROUP BY restaurant_id')->fetchAll();
 // Only the latest rated, published visit for each restaurant; never expose drafts or notes.
+$counts=[];
+foreach($published as $visit)$counts[$visit['id']]=(int)$visit['visit_count'];
+foreach($directory as &$venue){
+    $venue['repeat_visit']=(int)$venue['repeat_confirmed']===1||($counts[$venue['id']]??0)>=2;
+    unset($venue['repeat_confirmed']);
+}
+unset($venue);
 $rated=db()->query('SELECT restaurant_id,visit_date,score_food,score_meal,score_drinks,score_service,score_ambience,score_value
     FROM visits WHERE status="published" AND visit_date!="" AND visit_date<='.$todaySql.' AND
     (score_food IS NOT NULL OR score_meal IS NOT NULL OR score_drinks IS NOT NULL OR score_service IS NOT NULL OR score_ambience IS NOT NULL OR score_value IS NOT NULL)

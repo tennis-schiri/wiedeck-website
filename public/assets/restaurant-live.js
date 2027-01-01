@@ -9,6 +9,7 @@
       if(!data||!Array.isArray(data.reports))return;
       var labels=english?{score_meal:'Food',score_drinks:'Drinks',score_service:'Service',score_ambience:'Atmosphere',score_value:'Value',score_food:'Food & drinks (earlier rating)'}:{score_meal:'Essen',score_drinks:'Getränke',score_service:'Service',score_ambience:'Ambiente',score_value:'Preis-Leistung',score_food:'Essen & Trinken (früher)'};
       var publishedById=new Map((Array.isArray(data.published)?data.published:[]).map(function(v){return [v.id,v];}));
+      var repeatedIds=new Set((Array.isArray(data.directory)?data.directory:[]).filter(function(v){return v&&v.repeat_visit===true;}).map(function(v){return v.id;}));
       function summary(id){
         var wrap=document.createElement('div');wrap.className='restaurant-rating-summary';
         var rating=data.ratings&&data.ratings[id];
@@ -29,7 +30,7 @@
         }
         var visit=publishedById.get(id);var count=visit?Number(visit.visit_count):0;
         var again=data.returns&&data.returns[id];
-        var details=[];if(count>1)details.push(english?'Visited more than once ('+count+')':'Mehrfach besucht ('+count+')');
+        var details=[];if(count>1||repeatedIds.has(id))details.push(english?'Visited more than once':'Mehrfach besucht');
         var returnLabels=english?{Ja:'Yes',Vielleicht:'Maybe',Nein:'No'}:{Ja:'Ja',Vielleicht:'Vielleicht',Nein:'Nein'};
         if(Object.prototype.hasOwnProperty.call(returnLabels,again))details.push((english?'Would return: ':'Wieder hingehen: ')+returnLabels[again]);
         if(details.length){var meta=document.createElement('p');meta.className='restaurant-rating-meta';meta.textContent=details.join(' · ');wrap.append(meta);}

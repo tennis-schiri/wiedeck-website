@@ -33,7 +33,7 @@
     if(items.childElementCount)block.append(items);
     else block.append(make('span','comedy-rating-unrated',english?'Not rated yet':'Noch nicht bewertet'));
     var badges=make('div','comedy-rating-badges');
-    if(club.repeat_visit===true)badges.append(make('span','',english?'Repeat visit':'Wiederholungsbesuch'));
+    if(club.repeat_visit===true)badges.append(make('span','',english?'Visited more than once':'Mehrfach besucht'));
     var answers={Ja:english?'Yes':'Ja',Vielleicht:english?'Maybe':'Vielleicht',Nein:english?'No':'Nein'};
     if(Object.prototype.hasOwnProperty.call(answers,club.revisit))badges.append(make('span','',(english?'Would return: ':'Würde wiederkommen: ')+answers[club.revisit]));
     if(badges.childElementCount)block.append(badges);
