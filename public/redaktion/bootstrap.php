@@ -281,6 +281,46 @@ function db(): PDO {
             $db->exec('COMMIT');
         }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
     }
+    // Second small batch of owner-approved public ratings, never importing private text.
+    $venueBatch='venues-2027-01-01-v2';
+    $checkVenueBatch=$db->prepare('SELECT 1 FROM restaurant_imports WHERE name=?');
+    $checkVenueBatch->execute([$venueBatch]);
+    if(!$checkVenueBatch->fetchColumn()){
+        $db->exec('BEGIN IMMEDIATE');
+        try {
+            $checkVenueBatch->execute([$venueBatch]);
+            if(!$checkVenueBatch->fetchColumn()){
+                $findVenue=$db->prepare('SELECT id FROM restaurants WHERE id=? OR (name=? COLLATE NOCASE AND city=? COLLATE NOCASE)');
+                $findVenue->execute(['own-hops-barley-berlin','Hops & Barley','Berlin']);
+                $venues=$findVenue->fetchAll(PDO::FETCH_COLUMN);
+                if(count($venues)<=1){
+                    $id=$venues[0]??'own-hops-barley-berlin';
+                    if(!$venues)$db->prepare('INSERT INTO restaurants(id,name,city,cuisine) VALUES(?,?,?,?)')->execute([$id,'Hops & Barley','Berlin','Brauhaus']);
+                    $find=$db->prepare('SELECT id FROM visits WHERE restaurant_id=? AND visit_date=? AND status="published"');
+                    $find->execute([$id,'2026-12-23']);
+                    $matches=$find->fetchAll(PDO::FETCH_COLUMN);
+                    if(count($matches)===1){
+                        $db->prepare('UPDATE visits SET score_drinks=10,score_service=8,score_ambience=8,score_value=8,revisit="Ja",updated_at=CURRENT_TIMESTAMP WHERE id=? AND status="published"')->execute([$matches[0]]);
+                    }elseif(!$matches){
+                        $db->prepare('INSERT INTO visits(restaurant_id,visit_date,score_drinks,score_service,score_ambience,score_value,revisit,status,published_at) VALUES(?,?,10,8,8,8,"Ja","published",CURRENT_TIMESTAMP)')->execute([$id,'2026-12-23']);
+                    }
+                }
+                $club='comedy-the-floating-lounge';
+                $clubExists=$db->prepare('SELECT 1 FROM comedy_clubs WHERE id=?');$clubExists->execute([$club]);
+                if($clubExists->fetchColumn()){
+                    $findShow=$db->prepare('SELECT id FROM comedy_shows WHERE club_id=? AND show_date=? AND status="published"');
+                    $findShow->execute([$club,'2026-12-28']);$shows=$findShow->fetchAll(PDO::FETCH_COLUMN);
+                    if(count($shows)===1){
+                        $db->prepare('UPDATE comedy_shows SET score_location=4,score_ambience=4,score_service=3,score_value=4,revisit="Ja",updated_at=CURRENT_TIMESTAMP WHERE id=? AND status="published"')->execute([$shows[0]]);
+                    }elseif(!$shows){
+                        $db->prepare('INSERT INTO comedy_shows(club_id,show_date,title,score_location,score_ambience,score_service,score_value,revisit,status,published_at) VALUES(?,?,?,4,4,3,4,"Ja","published",CURRENT_TIMESTAMP)')->execute([$club,'2026-12-28','Laughing Spree']);
+                    }
+                }
+                $db->prepare('INSERT INTO restaurant_imports(name) VALUES(?)')->execute([$venueBatch]);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
     return $db;
 }
 function esc(?string $s): string { return htmlspecialchars($s ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
