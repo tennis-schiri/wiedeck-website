@@ -14,10 +14,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $name=mb_substr(trim((string)($_POST['name']??'')),0,140);
         $city=mb_substr(trim((string)($_POST['city']??'')),0,100);
         $category=in_array($_POST['category']??'', ['Clubs & kleine Bühnen','Andere Bühnen & besondere Orte'],true)?$_POST['category']:'Andere Bühnen & besondere Orte';
+        $address=mb_substr(trim((string)($_POST['address']??'')),0,320);
         if($name===''||$city==='')$error='Name und Stadt eingeben.';
         else{
             $clubId='comedy-own-'.bin2hex(random_bytes(7));
-            db()->prepare('INSERT INTO comedy_clubs(id,name,city,category) VALUES(?,?,?,?)')->execute([$clubId,$name,$city,$category]);
+            db()->prepare('INSERT INTO comedy_clubs(id,name,city,category,address) VALUES(?,?,?,?,?)')->execute([$clubId,$name,$city,$category,$address]);
             redirect('comedy.php?club='.rawurlencode($clubId));
         }
     }
@@ -25,6 +26,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $name=mb_substr(trim((string)($_POST['name']??'')),0,140);
         $city=mb_substr(trim((string)($_POST['city']??'')),0,100);
         $website=mb_substr(trim((string)($_POST['website']??'')),0,320);
+        $addressRaw=$_POST['address']??null;
+        $address=is_string($addressRaw)?mb_substr(trim($addressRaw),0,320):'';
         $repeatRaw=$_POST['repeat_confirmed']??null;
         $repeatValue=in_array($repeatRaw,['0','1'],true)?(int)$repeatRaw:null;
         $category=in_array($_POST['category']??'', ['Clubs & kleine Bühnen','Andere Bühnen & besondere Orte'],true)?$_POST['category']:'Andere Bühnen & besondere Orte';
@@ -32,8 +35,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         elseif($website!==''&&(!filter_var($website,FILTER_VALIDATE_URL)||!str_starts_with($website,'https://')))$error='Nur HTTPS-Websites zulässig.';
         elseif($repeatRaw!==null&&!in_array($repeatRaw,['','0','1'],true))$error='Ungültige Angabe zu früheren Besuchen.';
         else{
-            $stmt=db()->prepare('UPDATE comedy_clubs SET name=?,city=?,category=?,website=?,repeat_confirmed=CASE WHEN ? THEN ? ELSE repeat_confirmed END,updated_at=CURRENT_TIMESTAMP WHERE id=?');
-            $stmt->execute([$name,$city,$category,$website,$repeatRaw!==null?1:0,$repeatValue,$clubId]);
+            $stmt=db()->prepare('UPDATE comedy_clubs SET name=?,city=?,category=?,website=?,address=CASE WHEN ? THEN ? ELSE address END,repeat_confirmed=CASE WHEN ? THEN ? ELSE repeat_confirmed END,updated_at=CURRENT_TIMESTAMP WHERE id=?');
+            $stmt->execute([$name,$city,$category,$website,is_string($addressRaw)?1:0,$address,$repeatRaw!==null?1:0,$repeatValue,$clubId]);
             redirect('comedy.php?club='.rawurlencode($clubId).'&saved=1');
         }
     }
@@ -122,7 +125,7 @@ if($club){
 <?php if(isset($_GET['saved'])):?><p class="success">Änderungen gespeichert.</p><?php endif;?>
 <div class="dashboard"><aside class="sidebar"><h1>Comedy-Locations</h1><p><?=count($clubs)?> Clubs und Bühnen</p>
 <form method="post" class="add"><input type="hidden" name="csrf" value="<?=esc(csrf())?>">
-<input name="name" placeholder="Neuer Club" required><input name="city" placeholder="Stadt" required>
+<input name="name" placeholder="Neuer Club" required><input name="city" placeholder="Stadt" required><input name="address" placeholder="Adresse" maxlength="320">
 <select name="category"><option>Clubs &amp; kleine Bühnen</option><option>Andere Bühnen &amp; besondere Orte</option></select>
 <button name="action" value="new_club">+ Club hinzufügen</button></form>
 <nav class="restaurant-list"><?php foreach($clubs as $c):?><a class="<?=$clubId===$c['id']?'active':''?>" href="?club=<?=rawurlencode($c['id'])?>">
@@ -136,6 +139,7 @@ if($club){
 <label class="field"><span>Name</span><input name="name" value="<?=esc($club['name'])?>" required></label>
 <label class="field"><span>Stadt</span><input name="city" value="<?=esc($club['city'])?>" required></label>
 <label class="field"><span>Kategorie</span><select name="category"><?php foreach(['Clubs & kleine Bühnen','Andere Bühnen & besondere Orte'] as $cat):?><option value="<?=esc($cat)?>" <?=$club['category']===$cat?'selected':''?>><?=esc($cat)?></option><?php endforeach;?></select></label>
+<label class="field"><span>Adresse</span><input name="address" maxlength="320" value="<?=esc($club['address'])?>"></label>
 <label class="field"><span>Website (https://)</span><input name="website" value="<?=esc($club['website'])?>"></label>
 </div>
 <label class="field"><span>Schon mehrfach besucht? (öffentlich)</span><select name="repeat_confirmed"><option value="">Unbekannt / automatisch</option><option value="1" <?=$club['repeat_confirmed']!==null&&(int)$club['repeat_confirmed']===1?'selected':''?>>Ja</option><option value="0" <?=$club['repeat_confirmed']!==null&&(int)$club['repeat_confirmed']===0?'selected':''?>>Nein</option></select></label>

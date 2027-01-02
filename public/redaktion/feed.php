@@ -6,7 +6,7 @@ header('Cache-Control: public, max-age=120');
 $today=(new DateTimeImmutable('now',new DateTimeZone('Europe/Berlin')))->format('Y-m-d');
 $todaySql=db()->quote($today);
 $rows=db()->query('SELECT
-    r.id, r.name, r.city, r.cuisine,
+    r.id, r.name, r.city, r.cuisine, r.address,
     (SELECT COUNT(*) FROM visits all_visits
      WHERE all_visits.restaurant_id=r.id
        AND all_visits.status="published" AND all_visits.visit_date!="" AND all_visits.visit_date<='.$todaySql.') AS visit_count,
@@ -21,9 +21,9 @@ $rows=db()->query('SELECT
            OR TRIM(v.shortcomings)!="" OR TRIM(v.verdict)!=""
            OR v.score_food IS NOT NULL OR v.score_meal IS NOT NULL OR v.score_drinks IS NOT NULL
            OR v.score_service IS NOT NULL OR v.score_ambience IS NOT NULL OR v.score_value IS NOT NULL)
-    GROUP BY r.id,r.name,r.city,r.cuisine
+    GROUP BY r.id,r.name,r.city,r.cuisine,r.address
     ORDER BY published_at DESC,visit_date DESC')->fetchAll();
-$directory=db()->query('SELECT id,name,city,repeat_confirmed FROM restaurants
+$directory=db()->query('SELECT id,name,city,address,repeat_confirmed FROM restaurants
     WHERE id LIKE "place-%" OR EXISTS (
       SELECT 1 FROM visits v WHERE v.restaurant_id=restaurants.id AND v.status="published"
         AND v.visit_date!=""

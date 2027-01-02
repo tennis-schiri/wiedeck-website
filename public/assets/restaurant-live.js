@@ -8,6 +8,13 @@
     .then(function(data){
       if(!data||!Array.isArray(data.reports))return;
       var labels=english?{score_meal:'Food',score_drinks:'Drinks',score_service:'Service',score_ambience:'Atmosphere',score_value:'Value',score_food:'Food & drinks (earlier rating)'}:{score_meal:'Essen',score_drinks:'Getränke',score_service:'Service',score_ambience:'Ambiente',score_value:'Preis-Leistung',score_food:'Essen & Trinken (früher)'};
+      function addressLabel(id,address){
+        var value=typeof address==='string'?address.trim():'';
+        if(!value)return english?'Address not confirmed':'Adresse noch offen';
+        if(['place-hrc-brussel','place-hrc-paris','place-hrc-innsbruck'].includes(id))value+=' · '+(english?'Closed':'Geschlossen');
+        if(id==='place-hrc-stockholm')value+=' · '+(english?'Former location':'Ehemaliger Standort');
+        return value;
+      }
       var repeatedIds=new Set((Array.isArray(data.directory)?data.directory:[]).filter(function(v){return v&&v.repeat_visit===true;}).map(function(v){return v.id;}));
       function summary(id){
         var wrap=document.createElement('div');wrap.className='restaurant-rating-summary';
@@ -74,6 +81,9 @@
             var titleNode=li.querySelector('.restaurant-list-entry-main > strong, .restaurant-list-entry-main > a');
             if(titleNode && titleNode.firstChild && titleNode.firstChild.nodeType===3)titleNode.firstChild.nodeValue=item.name+' ';
           }
+          var address=li.querySelector('.venue-address');
+          if(!address){address=document.createElement('span');address.className='venue-address';li.insertBefore(address,li.querySelector('.restaurant-list-entry-status'));}
+          if(typeof item.address==='string')address.textContent=addressLabel(item.id,item.address);
           target.appendChild(li);
         });
         Array.from(grid.querySelectorAll('li.restaurant-list-entry')).forEach(function(li){
@@ -127,7 +137,9 @@
           var actions=document.createElement('div');actions.className='restaurant-note-actions';
           var link=document.createElement('a');link.href=(english?'../':'')+'redaktion/bericht.php?id='+encodeURIComponent(r.id);
           link.textContent=english?'Visit details ↗':'Besuch ansehen ↗';
-          actions.append(link);content.append(type,title,info,summary(r.id),actions);article.append(visual,content);featuredGrid.append(article);
+          actions.append(link);
+          var address=document.createElement('p');address.className='venue-address';address.textContent=addressLabel(r.id,r.address);
+          content.append(type,title,address,info,summary(r.id),actions);article.append(visual,content);featuredGrid.append(article);
         });
         featured.hidden=false;
       }else if(featured){
@@ -177,21 +189,6 @@
           if(status){status.textContent=english?'Rated':'Bewertet';status.classList.add('is-published');}
         }
       });
-      // Featured restaurants are shown above; avoid repeating them in the lower list.
-      if(featured && !featured.hidden){
-        var promotedIds=new Set(reports.slice(0,4).map(function(r){return r.id;}));
-        var directoryGrid=document.querySelector('.restaurant-city-grid');
-        if(directoryGrid){
-          Array.from(directoryGrid.querySelectorAll('li.restaurant-list-entry')).forEach(function(li){
-            if(promotedIds.has(li.id))li.remove();
-          });
-          Array.from(directoryGrid.querySelectorAll('details.restaurant-city')).forEach(function(group){
-            var total=group.querySelectorAll('li.restaurant-list-entry').length;
-            if(!total){group.remove();return;}
-            var count=group.querySelector('.restaurant-city-count');
-            if(count)count.textContent=String(total).padStart(2,'0');
-          });
-        }
-      }
+
     }).catch(function(){/* General restaurant directory remains fully accessible offline. */});
 })();

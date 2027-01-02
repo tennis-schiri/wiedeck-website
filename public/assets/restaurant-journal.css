@@ -84,3 +84,6 @@ html[data-theme="dark"] .restaurant-list-entry-status.is-published{color:#a4dbb9
 @media(max-width:850px){.restaurant-city ul{grid-template-columns:1fr}.restaurant-city li:nth-last-child(2){border-bottom:1px solid var(--line)}}
 
 .restaurant-rating-average,.restaurant-note-content .restaurant-rating-average{font-weight:800;font-size:16px;margin:0 0 7px;color:var(--ink)}
+
+/* Public business addresses: unobtrusive and wrapping at narrow widths. */
+.venue-address,.restaurant-note-content .venue-address{display:block;color:var(--muted);font-size:11px;line-height:1.55;overflow-wrap:anywhere;white-space:normal;margin:0;max-width:100%}

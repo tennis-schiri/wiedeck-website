@@ -3,162 +3,189 @@
     "id": "comedy-bar92",
     "name": "BAR92",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Friedrichstraße 107, 10117 Berlin (Eingang Ziegelstraße)"
   },
   {
     "id": "comedy-quatsch-comedy-club",
     "name": "Quatsch Comedy Club",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Friedrichstraße 107, 10117 Berlin"
   },
   {
     "id": "comedy-mad-monkey-room",
     "name": "Mad Monkey Room",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Danziger Straße 1, 10435 Berlin"
   },
   {
     "id": "comedy-gore-comedy-club",
     "name": "GöRE Comedy Club",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Palisadenstraße 48, 10243 Berlin"
   },
   {
     "id": "comedy-tati-goes-underground",
     "name": "Tati Goes Underground",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Metzer Straße 2, 10405 Berlin"
   },
   {
     "id": "comedy-tiffany-club",
     "name": "Tiffany Club",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Rosmarinstraße 8, 10117 Berlin"
   },
   {
     "id": "comedy-downstairs-comedy-club",
     "name": "Downstairs Comedy Club",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Oranienburger Straße 67, 10117 Berlin"
   },
   {
     "id": "comedy-the-wall-comedy-club",
     "name": "The Wall Comedy Club",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Grünberger Straße 84, 10245 Berlin"
   },
   {
     "id": "comedy-mavi-cafe-bar",
     "name": "MAVI Café & Bar",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Oppelner Straße 7, 10997 Berlin"
   },
   {
     "id": "comedy-oblomov",
     "name": "Oblomov",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Lenaustraße 7, 12047 Berlin"
   },
   {
     "id": "comedy-punch-l-ne-club",
     "name": "PUNCH L!NE Club",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Marlene-Dietrich-Platz 1, 10785 Berlin"
   },
   {
     "id": "comedy-the-floating-lounge",
     "name": "The Floating Lounge",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Mühlenstraße 73, 10243 Berlin"
   },
   {
     "id": "comedy-suess-war-gestern",
     "name": "Süss. War gestern.",
     "city": "Berlin",
-    "category": "Clubs & kleine Bühnen"
+    "category": "Clubs & kleine Bühnen",
+    "address": "Wühlischstraße 43, 10245 Berlin"
   },
   {
     "id": "comedy-atelier-theater-koln",
     "name": "Atelier Theater Köln",
     "city": "Köln",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Roonstraße 78, 50674 Köln"
   },
   {
     "id": "comedy-hrc-berlin",
     "name": "HRC Berlin",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Kurfürstendamm 224, 10719 Berlin"
   },
   {
     "id": "comedy-bar-9",
     "name": "Bar 9",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Pücklerstraße 34, 10997 Berlin"
   },
   {
     "id": "comedy-adina-hotel-hamburg",
     "name": "Adina Hotel Hamburg",
     "city": "Hamburg",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Willy-Brandt-Straße 25, 20457 Hamburg (Adina Speicherstadt)"
   },
   {
     "id": "comedy-metro-comedy-club-prag",
     "name": "Metro Comedy Club Prag",
     "city": "Prag",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Malostranské náměstí 264/7, 118 00 Praha 1, Česko"
   },
   {
     "id": "comedy-emma-pea",
     "name": "Emma Pea",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Revaler Straße 99 (RAW-Gelände), 10245 Berlin"
   },
   {
     "id": "comedy-stra-enbrau-ausschank-2",
     "name": "Straßenbräu Ausschank 2",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Görlitzer Straße 52, 10997 Berlin"
   },
   {
     "id": "comedy-kerb-foodhall-pink-room",
     "name": "KERB Foodhall / Pink Room",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Potsdamer Straße 2, 10785 Berlin"
   },
   {
     "id": "comedy-die-wuhlmause",
     "name": "Die Wühlmäuse",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Pommernallee 2–4, 14052 Berlin"
   },
   {
     "id": "comedy-kabarett-theater-distel",
     "name": "Kabarett-Theater DISTEL",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Friedrichstraße 101, 10117 Berlin"
   },
   {
     "id": "comedy-monbijou-theater",
     "name": "Monbijou-Theater",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Monbijoustraße 3b, 10117 Berlin"
   },
   {
     "id": "comedy-luftschloss-tempelhofer-feld",
     "name": "Luftschloss Tempelhofer Feld",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Tempelhofer Feld, Eingang Südwest, 12101 Berlin"
   },
   {
     "id": "comedy-admiralspalast",
     "name": "Admiralspalast",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Friedrichstraße 101, 10117 Berlin"
   },
   {
     "id": "comedy-ms-audrey",
     "name": "MS Audrey",
     "city": "Berlin",
-    "category": "Andere Bühnen & besondere Orte"
+    "category": "Andere Bühnen & besondere Orte",
+    "address": "Anleger am Berliner Dom, Anna-Louisa-Karsch-Straße 2, 10178 Berlin"
   }
 ]

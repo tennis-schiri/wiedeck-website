@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__.'/bootstrap.php';
 header('Cache-Control: public, max-age=120');
 // Publish venue ratings only. Keep the underlying show history for the editorial area.
-$clubs=db()->query('SELECT id,name,city,category,website,repeat_confirmed FROM comedy_clubs
+$clubs=db()->query('SELECT id,name,city,category,website,address,repeat_confirmed FROM comedy_clubs
     ORDER BY category,name COLLATE NOCASE')->fetchAll();
 $today=(new DateTimeImmutable('today',new DateTimeZone('Europe/Berlin')))->format('Y-m-d');
 $showsQuery=db()->prepare('SELECT s.id,s.club_id,s.show_date,

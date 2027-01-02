@@ -479,16 +479,19 @@ jobs:
             grep -Fq 'class="restaurant-city-index"' "$page"
             grep -Fq 'data-comedy-rated-count' "$page"
             test "$(grep -o 'class="restaurant-list-entry"' "$page" | wc -l)" -eq 27
+            test "$(grep -o 'class="venue-address"' "$page" | wc -l)" -eq 27
             ! grep -Fq 'class="comedy-place"' "$page"
           done
           ! grep -Eiq 'comedy-tagebuch|comedy journal|comedy diary' public/comedy.html public/en/comedy.html public/index.html public/en/index.html public/websites.html public/en/websites.html
           ! grep -Eq 'report_text|comedians_count|show_count' public/redaktion/comedy-feed.php
           grep -Fq "header('Location: ../comedy.html'" public/redaktion/comedy-bericht.php
           node --check public/assets/comedy-live.js
+          node --check public/assets/restaurant-live.js
           python3 - <<'PY'
           import json
           c=json.load(open('public/redaktion/comedy-seed.json',encoding='utf-8'))
           assert len(c)==27 and len({item['id'] for item in c})==27
+          assert all(item.get('address') for item in c)
           assert any(item['id']=='comedy-suess-war-gestern' and item['name']=='Süss. War gestern.' and item['city']=='Berlin' for item in c)
           PY
           test -s public/redaktion/admin.css
@@ -513,6 +516,7 @@ jobs:
             grep -Fq 'class="restaurant-city-index"' "$page"
             test "$(grep -o '<details class="restaurant-city"' "$page" | wc -l)" -eq 24
             test "$(grep -o 'class="restaurant-list-entry"' "$page" | wc -l)" -eq 69
+            test "$(grep -o 'class="venue-address"' "$page" | wc -l)" -eq 69
             test "$(grep -o 'class="restaurant-list-entry-status"' "$page" | wc -l)" -eq 69
             ! grep -Fq 'href="#restaurant-' "$page"
           done

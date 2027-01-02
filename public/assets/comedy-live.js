@@ -10,6 +10,7 @@
   var labels={score_location:'Location',score_ambience:english?'Atmosphere':'Atmosphäre',score_service:'Service',score_value:english?'Value':'Preis-Leistung'};
   var returnLabels=english?{Ja:'Yes',Vielleicht:'Maybe',Nein:'No'}:{Ja:'Ja',Vielleicht:'Vielleicht',Nein:'Nein'};
   function make(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el;}
+  function addressLabel(c){return typeof c.address==='string'&&c.address.trim()?c.address:(english?'Address not confirmed':'Adresse noch offen');}
   function validScore(v){return typeof v==='number'&&Number.isInteger(v)&&v>=1&&v<=5;}
   function scoresFor(c){return Object.keys(labels).filter(function(k){return validScore((c.ratings||{})[k]);});}
   function cityLabel(city){return english?({'Köln':'Cologne','Prag':'Prague'}[city]||city):city;}
@@ -62,7 +63,7 @@
           var li=make('li','restaurant-list-entry');li.id=c.id;
           var main=make('span','restaurant-list-entry-main');main.append(make('strong','',c.name));
           var rated=scoresFor(c).length>0;
-          li.append(main,make('span','restaurant-list-entry-status'+(rated?' is-published':''),rated?(english?'Rated':'Bewertet'):(english?'Not rated yet':'Noch nicht bewertet')),rating(c));list.append(li);
+          li.append(main,make('span','venue-address',addressLabel(c)),make('span','restaurant-list-entry-status'+(rated?' is-published':''),rated?(english?'Rated':'Bewertet'):(english?'Not rated yet':'Noch nicht bewertet')),rating(c));list.append(li);
         });group.append(heading,list);result.append(group);
       });
       grid.replaceChildren(result);
@@ -73,7 +74,7 @@
       latest.forEach(function(c,i){
         var card=make('article','restaurant-note');var visual=make('div','restaurant-note-visual');visual.setAttribute('aria-hidden','true');
         visual.append(make('span','restaurant-note-number',String(i+1).padStart(2,'0')+' / '+String(latest.length).padStart(2,'0')),make('span','restaurant-note-city',cityLabel(c.city).toLocaleUpperCase()),make('span','restaurant-note-glyph',c.name.trim().charAt(0).toLocaleUpperCase()));
-        var content=make('div','restaurant-note-content');content.append(make('span','restaurant-note-type',cityLabel(c.city)),make('h5','',c.name),rating(c));card.append(visual,content);featuredGrid.append(card);
+        var content=make('div','restaurant-note-content');content.append(make('span','restaurant-note-type',cityLabel(c.city)),make('h5','',c.name),make('span','venue-address',addressLabel(c)),rating(c));card.append(visual,content);featuredGrid.append(card);
       });
       featured.hidden=!latest.length;openAnchor();
     }).catch(function(){/* The static, unrated directory stays visible. */});

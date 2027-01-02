@@ -166,7 +166,8 @@
   {
     "id": "place-hamburg-03",
     "name": "Bullion",
-    "city": "Hamburg"
+    "city": "Hamburg",
+    "address": "Rathausmarkt 17–18, 20095 Hamburg"
   },
   {
     "id": "place-swinemunde-01",
@@ -191,7 +192,8 @@
   {
     "id": "place-istanbul-03",
     "name": "Sirin Firin",
-    "city": "Istanbul"
+    "city": "Istanbul",
+    "address": "Büyük Hendek Caddesi 16/A, Galata, İstanbul, Türkiye"
   },
   {
     "id": "place-istanbul-04",
@@ -266,7 +268,8 @@
   {
     "id": "place-london-04",
     "name": "Printhouse",
-    "city": "London"
+    "city": "London",
+    "address": "133 High Street, Stratford, London E15 2RB, UK"
   },
   {
     "id": "place-wien-01",
@@ -329,7 +332,8 @@
     "name": "Cerveja Canil",
     "city": "Lissabon",
     "website": "https://cervejacanil.eatbu.com/",
-    "cuisine": "Craft Beer / Bar"
+    "cuisine": "Craft Beer / Bar",
+    "address": "Rua dos Douradores 133, 1100-213 Lisboa, Portugal"
   },
   {
     "id": "place-lissabon-03",
@@ -343,161 +347,161 @@
     "id": "place-hrc-rom",
     "name": "Hard Rock Cafe",
     "city": "Rom",
-    "address": "Via Vittorio Veneto",
+    "address": "Via Vittorio Veneto 62A/B, 00187 Roma, Italia",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-london-original",
     "name": "Hard Rock Cafe – London Original",
     "city": "London",
-    "address": "Old Park Lane",
+    "address": "150 Old Park Lane, London W1K 1QZ, UK",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-london-piccadilly",
     "name": "Hard Rock Cafe – London Piccadilly",
     "city": "London",
-    "address": "Piccadilly Circus",
+    "address": "Criterion Building, 225–229 Piccadilly, London W1J 9HR, UK",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-dublin",
     "name": "Hard Rock Cafe",
     "city": "Dublin",
-    "address": "Fleet Street · Temple Bar",
+    "address": "12 Fleet Street, Temple Bar, Dublin D02 NW56, Ireland",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-amsterdam",
     "name": "Hard Rock Cafe",
     "city": "Amsterdam",
-    "address": "Max Euweplein · am Wasser",
+    "address": "Max Euweplein 57–61, 1017 MA Amsterdam, Nederland",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-koln",
     "name": "Hard Rock Cafe",
     "city": "Köln",
-    "address": "Gürzenichstraße",
+    "address": "Gürzenichstraße 8, 50667 Köln",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-barcelona",
     "name": "Hard Rock Cafe",
     "city": "Barcelona",
-    "address": "Plaça de Catalunya",
+    "address": "Plaça de Catalunya 21, 08002 Barcelona, España",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-prag",
     "name": "Hard Rock Cafe",
     "city": "Prag",
-    "address": "Haus V. J. Rott",
+    "address": "Malé náměstí 3, 110 00 Praha 1, Česko",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-wien",
     "name": "Hard Rock Cafe",
     "city": "Wien",
-    "address": "Rotenturmstraße",
+    "address": "Rotenturmstraße 25, 1010 Wien, Österreich",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-lissabon",
     "name": "Hard Rock Cafe",
     "city": "Lissabon",
-    "address": "Ehemaliges Cinema Condes",
+    "address": "Avenida da Liberdade 2, 1250-144 Lisboa, Portugal",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-brussel",
     "name": "Hard Rock Cafe",
     "city": "Brüssel",
-    "address": "Grand-Place",
+    "address": "Grand-Place 12A, 1000 Bruxelles, Belgique",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-budapest",
     "name": "Hard Rock Cafe",
     "city": "Budapest",
-    "address": "Vörösmarty tér",
+    "address": "Deák Ferenc utca 3–5, 1051 Budapest, Magyarország",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-hamburg",
     "name": "Hard Rock Cafe",
     "city": "Hamburg",
-    "address": "Landungsbrücken",
+    "address": "Bei den St. Pauli Landungsbrücken 5, 20359 Hamburg",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-warschau",
     "name": "Hard Rock Cafe",
     "city": "Warschau",
-    "address": "Złote Tarasy",
+    "address": "Złota 59, 00-120 Warszawa, Polska",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-paris",
     "name": "Hard Rock Cafe",
     "city": "Paris",
-    "address": "Boulevard Montmartre",
+    "address": "14 Boulevard Montmartre, 75009 Paris, France",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-athen",
     "name": "Hard Rock Cafe",
     "city": "Athen",
-    "address": "Adrianou, Monastiraki",
+    "address": "Adrianou 52, 10555 Athens, Greece",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-valencia",
     "name": "Hard Rock Cafe",
     "city": "Valencia",
-    "address": "Avenida del Marqués de Sotelo",
+    "address": "Avenida del Marqués de Sotelo 6, 46002 València, España",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-munchen",
     "name": "Hard Rock Cafe",
     "city": "München",
-    "address": "Platzl",
+    "address": "Platzl 1, 80331 München",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-innsbruck",
     "name": "Hard Rock Cafe",
     "city": "Innsbruck",
-    "address": "Altstadt · Erker",
+    "address": "Maria-Theresien-Straße 16, 6020 Innsbruck, Österreich",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-breslau",
     "name": "Hard Rock Cafe",
     "city": "Breslau",
-    "address": "Marktplatz",
+    "address": "Rynek 25, 50-101 Wrocław, Polska",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-berlin",
     "name": "Hard Rock Cafe",
     "city": "Berlin",
-    "address": "Kurfürstendamm",
+    "address": "Kurfürstendamm 224, 10719 Berlin",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-porto",
     "name": "Hard Rock Cafe",
     "city": "Porto",
-    "address": "Rua do Almada",
+    "address": "Rua do Almada 120, 4050-031 Porto, Portugal",
     "cuisine": "Hard Rock Cafe"
   },
   {
     "id": "place-hrc-stockholm",
     "name": "Hard Rock Cafe",
     "city": "Stockholm",
-    "address": "Sveavägen",
+    "address": "Sveavägen 75, 113 50 Stockholm, Sverige",
     "cuisine": "Hard Rock Cafe"
   }
 ]

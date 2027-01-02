@@ -185,6 +185,7 @@ function db(): PDO {
     $db->exec('CREATE TABLE IF NOT EXISTS comedy_clubs (
         id TEXT PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL DEFAULT "",
         category TEXT NOT NULL DEFAULT "", website TEXT NOT NULL DEFAULT "",
+        address TEXT NOT NULL DEFAULT "",
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
     $db->exec('CREATE TABLE IF NOT EXISTS comedy_shows (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -451,6 +452,92 @@ function db(): PDO {
                         VALUES(?, ?, 8, 8, 8, 8, 10, "Ja", "published")')->execute([$id,'2027-01-01 18:51:59']);
                 }
                 $db->prepare('INSERT INTO restaurant_imports(name) VALUES(?)')->execute([$dueImport]);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
+    // Expand known address placeholders once, without overwriting an editor's independent address.
+    $addressesImport='restaurant-addresses-2027-01-02-v1';
+    $checkAddresses=$db->prepare('SELECT 1 FROM restaurant_imports WHERE name=?');$checkAddresses->execute([$addressesImport]);
+    if(!$checkAddresses->fetchColumn()){
+        $db->exec('BEGIN IMMEDIATE');
+        try{
+            $checkAddresses->execute([$addressesImport]);
+            if(!$checkAddresses->fetchColumn()){
+                $setAddress=$db->prepare("UPDATE restaurants SET address=? WHERE id=? AND (address='' OR address=?)");
+                foreach([
+                    ['place-hrc-rom','Via Vittorio Veneto','Via Vittorio Veneto 62A/B, 00187 Roma, Italia'],
+                    ['place-hrc-london-original','Old Park Lane','150 Old Park Lane, London W1K 1QZ, UK'],
+                    ['place-hrc-london-piccadilly','Piccadilly Circus','Criterion Building, 225–229 Piccadilly, London W1J 9HR, UK'],
+                    ['place-hrc-dublin','Fleet Street · Temple Bar','12 Fleet Street, Temple Bar, Dublin D02 NW56, Ireland'],
+                    ['place-hrc-amsterdam','Max Euweplein · am Wasser','Max Euweplein 57–61, 1017 MA Amsterdam, Nederland'],
+                    ['place-hrc-koln','Gürzenichstraße','Gürzenichstraße 8, 50667 Köln'],
+                    ['place-hrc-barcelona','Plaça de Catalunya','Plaça de Catalunya 21, 08002 Barcelona, España'],
+                    ['place-hrc-prag','Haus V. J. Rott','Malé náměstí 3, 110 00 Praha 1, Česko'],
+                    ['place-hrc-wien','Rotenturmstraße','Rotenturmstraße 25, 1010 Wien, Österreich'],
+                    ['place-hrc-lissabon','Ehemaliges Cinema Condes','Avenida da Liberdade 2, 1250-144 Lisboa, Portugal'],
+                    ['place-hrc-brussel','Grand-Place','Grand-Place 12A, 1000 Bruxelles, Belgique'],
+                    ['place-hrc-budapest','Vörösmarty tér','Deák Ferenc utca 3–5, 1051 Budapest, Magyarország'],
+                    ['place-hrc-hamburg','Landungsbrücken','Bei den St. Pauli Landungsbrücken 5, 20359 Hamburg'],
+                    ['place-hrc-warschau','Złote Tarasy','Złota 59, 00-120 Warszawa, Polska'],
+                    ['place-hrc-paris','Boulevard Montmartre','14 Boulevard Montmartre, 75009 Paris, France'],
+                    ['place-hrc-athen','Adrianou, Monastiraki','Adrianou 52, 10555 Athens, Greece'],
+                    ['place-hrc-valencia','Avenida del Marqués de Sotelo','Avenida del Marqués de Sotelo 6, 46002 València, España'],
+                    ['place-hrc-munchen','Platzl','Platzl 1, 80331 München'],
+                    ['place-hrc-innsbruck','Altstadt · Erker','Maria-Theresien-Straße 16, 6020 Innsbruck, Österreich'],
+                    ['place-hrc-breslau','Marktplatz','Rynek 25, 50-101 Wrocław, Polska'],
+                    ['place-hrc-berlin','Kurfürstendamm','Kurfürstendamm 224, 10719 Berlin'],
+                    ['place-hrc-porto','Rua do Almada','Rua do Almada 120, 4050-031 Porto, Portugal'],
+                    ['place-hrc-stockholm','Sveavägen','Sveavägen 75, 113 50 Stockholm, Sverige'],
+                    ['own-lisboa-bar-berlin','','Krossener Straße 20, 10245 Berlin'],
+                    ['own-hops-barley-berlin','','Wühlischstraße 22–23, 10245 Berlin'],
+                    ['own-aleppo-supper-club-berlin','','Wühlischstraße 21, 10245 Berlin'],
+                    ['own-due-fratelli-neuenhagen','','Hildesheimer Straße 11/13, 15366 Neuenhagen bei Berlin']
+                ] as [$id,$oldAddress,$address])$setAddress->execute([$address,$id,$oldAddress]);
+                $db->prepare('INSERT INTO restaurant_imports(name) VALUES(?)')->execute([$addressesImport]);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
+    // Owner's three new retrospective venue assessments; not fictional visit dates.
+    $clubAssessments='comedy-retrospective-2027-01-02-v1';
+    $checkAssessments=$db->prepare('SELECT 1 FROM comedy_meta WHERE key=?');$checkAssessments->execute([$clubAssessments]);
+    if(!$checkAssessments->fetchColumn()){
+        $db->exec('BEGIN IMMEDIATE');
+        try{
+            $checkAssessments->execute([$clubAssessments]);
+            if(!$checkAssessments->fetchColumn()){
+                $clubExists=$db->prepare('SELECT 1 FROM comedy_clubs WHERE id=?');
+                $repeat=$db->prepare('UPDATE comedy_clubs SET repeat_confirmed=1 WHERE id=? AND repeat_confirmed IS NULL');
+                $addRating=$db->prepare('INSERT OR IGNORE INTO comedy_retrospective(venue_id,assessed_at,score_location,score_ambience,score_service,score_value,revisit,status) VALUES(?,?,?,?,?,?,"Ja","published")');
+                foreach([
+                    ['comedy-bar92','2027-01-02 09:53:19',5,5,5,4],
+                    ['comedy-quatsch-comedy-club','2027-01-02 10:00:12',5,5,5,4],
+                    ['comedy-gore-comedy-club','2027-01-02 10:00:02',4,5,4,4]
+                ] as $rating){
+                    $clubExists->execute([$rating[0]]);if(!$clubExists->fetchColumn())continue;
+                    $repeat->execute([$rating[0]]);$addRating->execute($rating);
+                }
+                $db->prepare('INSERT INTO comedy_meta(key,value) VALUES(?,?)')->execute([$clubAssessments,'2027-01-02']);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
+    // Address-only migration: retain user edits and never resurrect removed clubs.
+    $clubAddresses='comedy-addresses-2027-01-02-v1';
+    $addressCheck=$db->prepare('SELECT 1 FROM comedy_meta WHERE key=?');
+    $addressCheck->execute([$clubAddresses]);
+    if(!$addressCheck->fetchColumn() || !in_array('address',array_column($db->query('PRAGMA table_info(comedy_clubs)')->fetchAll(),'name'),true)){
+        $db->exec('BEGIN IMMEDIATE');
+        try{
+            if(!in_array('address',array_column($db->query('PRAGMA table_info(comedy_clubs)')->fetchAll(),'name'),true))
+                $db->exec("ALTER TABLE comedy_clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
+            $addressCheck->execute([$clubAddresses]);
+            if(!$addressCheck->fetchColumn()){
+                $seedAddresses=json_decode(file_get_contents(__DIR__.'/comedy-seed.json'),true,512,JSON_THROW_ON_ERROR);
+                $updateAddress=$db->prepare("UPDATE comedy_clubs SET address=? WHERE id=? AND address=''");
+                foreach($seedAddresses as $entry)if(!empty($entry['address']))$updateAddress->execute([$entry['address'],$entry['id']]);
+                $db->prepare('INSERT INTO comedy_meta(key,value) VALUES(?,?)')->execute([$clubAddresses,'2027-01-02']);
             }
             $db->exec('COMMIT');
         }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
