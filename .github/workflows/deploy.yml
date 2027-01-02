@@ -475,6 +475,16 @@ jobs:
           grep -Fq 'comedy-featured-grid' public/comedy.html
           grep -Fq 'comedy-featured-grid' public/en/comedy.html
           grep -Fq 'comedy-feed.php' public/assets/comedy-live.js
+          for page in public/comedy.html public/en/comedy.html; do
+            grep -Fq 'class="restaurant-city-index"' "$page"
+            grep -Fq 'data-comedy-rated-count' "$page"
+            test "$(grep -o 'class="restaurant-list-entry"' "$page" | wc -l)" -eq 27
+            ! grep -Fq 'class="comedy-place"' "$page"
+          done
+          ! grep -Eiq 'comedy-tagebuch|comedy journal|comedy diary' public/comedy.html public/en/comedy.html public/index.html public/en/index.html public/websites.html public/en/websites.html
+          ! grep -Eq 'report_text|comedians_count|show_count' public/redaktion/comedy-feed.php
+          grep -Fq "header('Location: ../comedy.html'" public/redaktion/comedy-bericht.php
+          node --check public/assets/comedy-live.js
           python3 - <<'PY'
           import json
           c=json.load(open('public/redaktion/comedy-seed.json',encoding='utf-8'))
