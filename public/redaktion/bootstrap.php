@@ -523,6 +523,29 @@ function db(): PDO {
             $db->exec('COMMIT');
         }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
     }
+    // Owner's two additional retrospective venue assessments; not fictional visit dates.
+    $clubAssessments='comedy-retrospective-2027-01-02-v2';
+    $checkAssessments=$db->prepare('SELECT 1 FROM comedy_meta WHERE key=?');$checkAssessments->execute([$clubAssessments]);
+    if(!$checkAssessments->fetchColumn()){
+        $db->exec('BEGIN IMMEDIATE');
+        try{
+            $checkAssessments->execute([$clubAssessments]);
+            if(!$checkAssessments->fetchColumn()){
+                $clubExists=$db->prepare('SELECT 1 FROM comedy_clubs WHERE id=?');
+                $repeat=$db->prepare('UPDATE comedy_clubs SET repeat_confirmed=1 WHERE id=? AND repeat_confirmed IS NULL');
+                $addRating=$db->prepare('INSERT OR IGNORE INTO comedy_retrospective(venue_id,assessed_at,score_location,score_ambience,score_service,score_value,revisit,status) VALUES(?,?,?,?,?,?,"Ja","published")');
+                foreach([
+                    ['comedy-the-wall-comedy-club','2027-01-02 10:29:14',3,4,4,4],
+                    ['comedy-mad-monkey-room','2027-01-02 10:30:04',4,5,4,5]
+                ] as $rating){
+                    $clubExists->execute([$rating[0]]);if(!$clubExists->fetchColumn())continue;
+                    $repeat->execute([$rating[0]]);$addRating->execute($rating);
+                }
+                $db->prepare('INSERT INTO comedy_meta(key,value) VALUES(?,?)')->execute([$clubAssessments,'2027-01-02']);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
     // Address-only migration: retain user edits and never resurrect removed clubs.
     $clubAddresses='comedy-addresses-2027-01-02-v1';
     $addressCheck=$db->prepare('SELECT 1 FROM comedy_meta WHERE key=?');
