@@ -180,14 +180,16 @@
   {
     "id": "place-istanbul-01",
     "name": "DIVA",
-    "city": "Istanbul"
+    "city": "Istanbul",
+    "address": "Akbıyık Caddesi 81/A, Cankurtaran, 34122 Fatih/İstanbul"
   },
   {
     "id": "place-istanbul-02",
     "name": "The Populist",
     "city": "Istanbul",
     "website": "https://www.thepopulist.com.tr/",
-    "cuisine": "Gastropub / Craft Beer"
+    "cuisine": "Gastropub / Craft Beer",
+    "address": "Galataport, Meclis-i Mebusan Caddesi, L5 Blok No. 8/2D, Kılıçali Paşa, İstanbul"
   },
   {
     "id": "place-istanbul-03",
@@ -219,7 +221,8 @@
   {
     "id": "place-prag-03",
     "name": "Benedict",
-    "city": "Prag"
+    "city": "Prag",
+    "address": "Ječná 511/16, 120 00 Praha 2, Česko"
   },
   {
     "id": "place-prag-04",
@@ -263,7 +266,8 @@
   {
     "id": "place-london-03",
     "name": "Streetfood Camden",
-    "city": "London"
+    "city": "London",
+    "address": "Camden Market, Camden Lock Place / Chalk Farm Road, London"
   },
   {
     "id": "place-london-04",
