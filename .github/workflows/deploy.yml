@@ -450,10 +450,10 @@ jobs:
           python3 - <<'PY'
           import json
           seed = json.load(open('public/redaktion/seed.json', encoding='utf-8'))
-          assert len(seed) == 69, 'Expected 69 restaurants, 23 HRC entries'
+          assert len(seed) == 70, 'Expected 70 restaurants, 23 HRC entries'
           assert len([x for x in seed if x.get('address')]) >= 30, 'Verified venue metadata missing'
           assert all(x.get('id') and x.get('name') and x.get('city') for x in seed)
-          assert len({x['id'] for x in seed}) == 69, 'Restaurant IDs are unique'
+          assert len({x['id'] for x in seed}) == 70, 'Restaurant IDs are unique'
           assert sum(x['id'].startswith('place-hrc-') for x in seed) == 23, 'Expected 23 HRC sites'
           assert len({x['city'] for x in seed}) == 24, 'Expected 24 restaurant cities'
           PY
