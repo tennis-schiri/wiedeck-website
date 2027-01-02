@@ -456,6 +456,37 @@ function db(): PDO {
             $db->exec('COMMIT');
         }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
     }
+    // Owner identified the Covent Garden branch and two distinct Berlin street-food markets.
+    $marketImport='restaurant-specific-venues-2027-01-02-v1';
+    $checkMarkets=$db->prepare('SELECT 1 FROM restaurant_imports WHERE name=?');
+    $checkMarkets->execute([$marketImport]);
+    if(!$checkMarkets->fetchColumn()){
+        $db->exec('BEGIN IMMEDIATE');
+        try{
+            $checkMarkets->execute([$marketImport]);
+            if(!$checkMarkets->fetchColumn()){
+                $db->prepare("UPDATE restaurants SET name=CASE WHEN name='Flat Iron' THEN 'Flat Iron Covent Garden' ELSE name END,
+                    address=CASE WHEN address='' THEN ? ELSE address END,
+                    website=CASE WHEN website='' OR website='https://flatironsteak.co.uk/' THEN ? ELSE website END WHERE id=?")
+                    ->execute(['17–18 Henrietta Street, London WC2E 8QH, United Kingdom','https://flatironsteak.co.uk/restaurant/covent-garden/','place-london-02']);
+                $renameMarket=$db->prepare("UPDATE restaurants SET name=?, address=?, cuisine=?, website=? WHERE id=?
+                    AND name='diverse Streetfood Märkte' AND address='' AND website='' AND cuisine=''
+                    AND NOT EXISTS(SELECT 1 FROM visits WHERE restaurant_id=restaurants.id)
+                    AND NOT EXISTS(SELECT 1 FROM restaurant_retrospective WHERE venue_id=restaurants.id)
+                    AND NOT EXISTS(SELECT 1 FROM photos WHERE restaurant_id=restaurants.id)");
+                $renameMarket->execute(['Street Food auf Achse – Kulturbrauerei','Schönhauser Allee 36–39, 10435 Berlin','Streetfood-Markt','https://streetfoodaufachse.de/','place-berlin-18']);
+                $addMarket=$db->prepare('INSERT OR IGNORE INTO restaurants(id,name,city,address,cuisine,website)
+                    SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM restaurants WHERE name=? COLLATE NOCASE AND city=?)');
+                $marketRows=[
+                    ['place-berlin-streetfood-auf-achse','Street Food auf Achse – Kulturbrauerei','Berlin','Schönhauser Allee 36–39, 10435 Berlin','Streetfood-Markt','https://streetfoodaufachse.de/'],
+                    ['place-berlin-bites-bikes','Bites & Bikes – Gleisdreieck','Berlin','Luckenwalder Straße 6b, 10963 Berlin','Streetfood-Festival','https://bitesnbikes.com/']
+                ];
+                foreach($marketRows as $row)$addMarket->execute(array_merge($row,[$row[1],$row[2]]));
+                $db->prepare('INSERT INTO restaurant_imports(name) VALUES(?)')->execute([$marketImport]);
+            }
+            $db->exec('COMMIT');
+        }catch(Throwable $e){$db->exec('ROLLBACK');throw $e;}
+    }
     // Expand known address placeholders once, without overwriting an editor's independent address.
     $addressesImport='restaurant-addresses-2027-01-02-v1';
     $checkAddresses=$db->prepare('SELECT 1 FROM restaurant_imports WHERE name=?');$checkAddresses->execute([$addressesImport]);
