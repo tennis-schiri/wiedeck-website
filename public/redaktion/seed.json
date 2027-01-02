@@ -135,9 +135,20 @@
     "cuisine": "Berliner Küche / Bierbörse"
   },
   {
-    "id": "place-berlin-18",
-    "name": "diverse Streetfood Märkte",
-    "city": "Berlin"
+    "id": "place-berlin-streetfood-auf-achse",
+    "name": "Street Food auf Achse – Kulturbrauerei",
+    "city": "Berlin",
+    "address": "Schönhauser Allee 36–39, 10435 Berlin",
+    "cuisine": "Streetfood-Markt",
+    "website": "https://streetfoodaufachse.de/"
+  },
+  {
+    "id": "place-berlin-bites-bikes",
+    "name": "Bites & Bikes – Gleisdreieck",
+    "city": "Berlin",
+    "address": "Luckenwalder Straße 6b, 10963 Berlin",
+    "cuisine": "Streetfood-Festival",
+    "website": "https://bitesnbikes.com/"
   },
   {
     "id": "place-berlin-19",
@@ -258,10 +269,11 @@
   },
   {
     "id": "place-london-02",
-    "name": "Flat Iron",
+    "name": "Flat Iron Covent Garden",
     "city": "London",
-    "website": "https://flatironsteak.co.uk/",
-    "cuisine": "Steakrestaurant"
+    "website": "https://flatironsteak.co.uk/restaurant/covent-garden/",
+    "cuisine": "Steakrestaurant",
+    "address": "17–18 Henrietta Street, London WC2E 8QH, United Kingdom"
   },
   {
     "id": "place-london-03",
